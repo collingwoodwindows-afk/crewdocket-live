@@ -4,34 +4,44 @@
 .head { max-width: 760px; }
 .head .h2 { margin-top: 0; }
 
-/* ─── Hero stage: the product at real scale, lit from behind ─────────── */
-.stage-hero { position: relative; margin: 76px auto 0; max-width: 1040px; height: 640px; isolation: isolate; }
-.stage-hero::before {
-  content: ''; position: absolute; left: 50%; top: 46%; width: 760px; height: 520px; max-width: 100%;
-  transform: translate(-50%, -50%); z-index: -1; filter: blur(30px);
-  background: radial-gradient(closest-side, rgba(59,130,246,.30), rgba(59,130,246,.08) 55%, transparent 75%);
+/* ─── Hero film: the product tour, with a chapter bar like a player ──────
+   Wide cut on desktop, a tall cut on phones (picked by <source media>).
+   The poster image sits under the video until the first frame paints. */
+.film { position: relative; margin: 52px auto 0; max-width: 1240px; isolation: isolate; }
+.film::before { content: ''; position: absolute; inset: 6% 8% 14%; z-index: -1; filter: blur(60px);
+  background: radial-gradient(closest-side, rgba(59,130,246,.26), rgba(59,130,246,.07) 60%, transparent 80%); }
+.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; background: #050506;
+  box-shadow: 0 0 0 1px var(--line-2), 0 60px 120px -50px rgba(0,0,0,.95); }
+.film-poster img, .film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.film-video { background: transparent; }
+.film-toggle { position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 99px; border: 0; cursor: pointer;
+  background: rgba(24,24,30,.78); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; opacity: .72; transition: opacity .2s; }
+.film-toggle:hover, .film-toggle:focus-visible { opacity: 1; }
+.film-toggle:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 2px; }
+.film-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.film-toggle .i-play { display: none; fill: currentColor; stroke-width: 1.5; }
+.film.is-paused .film-toggle .i-pause { display: none; }
+.film.is-paused .film-toggle .i-play { display: block; }
+.film-chapters { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+.film-chapters button { display: flex; flex-direction: column; width: 100%; padding: 0 0 4px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--ink-3); font: inherit; }
+.fc-bar { display: block; height: 2px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+.fc-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+.film-chapters b { margin-top: 14px; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink-2); transition: color .2s; }
+.fc-sub { margin-top: 4px; font-size: 13.5px; line-height: 1.4; }
+.film-chapters button:hover b, .film-chapters .is-on b { color: var(--ink); }
+.film-chapters .is-done .fc-bar i { transform: scaleX(1); background: var(--ink-3); }
+.film-chapters button:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 6px; border-radius: 4px; }
+@media (max-width: 960px) { .film { margin-top: 56px; } .fc-sub { display: none; } .film-chapters { gap: 14px; } }
+@media (max-width: 700px) {
+  .film { margin-top: 44px; }
+  .film-frame { aspect-ratio: 4 / 5; border-radius: 20px; }
+  .film-toggle { right: 12px; bottom: 12px; width: 36px; height: 36px; }
+  /* On a phone the chapters are a story-style segment bar; the names stay for screen readers. */
+  .film-chapters { margin-top: 14px; gap: 6px; }
+  .film-chapters button { padding: 10px 0; }
+  .film-chapters b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .fc-bar { height: 3px; }
 }
-.sh-phone { position: absolute; left: 50%; top: 0; width: 300px; transform: translateX(-50%); z-index: 2; }
-.sh-card { position: absolute; z-index: 1; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2), 0 40px 80px -30px rgba(0,0,0,.9); }
-.sh-card img { display: block; width: 100%; }
-.sh-pay { left: 1%; top: 300px; width: 320px; padding: 14px 12px 8px; transform: rotate(-3deg); }
-.sh-paid { right: 1%; top: 120px; width: 290px; transform: rotate(2.5deg);
-  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
-.sh-notif { position: absolute; z-index: 3; left: calc(50% + 96px); top: 170px; width: 340px; }
-@media (prefers-reduced-motion: no-preference) {
-  .sh-card, .sh-notif { animation: sh-float 9s ease-in-out infinite alternate; }
-  .sh-paid { animation-delay: -4s; }
-  .sh-notif { animation-delay: -2s; }
-  @keyframes sh-float { from { translate: 0 0; } to { translate: 0 -10px; } }
-}
-@media (max-width: 960px) {
-  .stage-hero { height: 600px; margin-top: 56px; }
-  .sh-card { display: none; }
-  .sh-phone { width: 280px; top: 56px; }
-  .sh-notif { left: 50%; right: auto; top: 0; width: min(340px, calc(100% - 16px)); transform: translateX(-50%); }
-  @media (prefers-reduced-motion: no-preference) { .sh-notif { animation: none; } }
-}
-@media (max-width: 560px) { .stage-hero { height: 540px; } .sh-phone { width: 250px; } }
 
 /* ─── Sound familiar: the pain on top, the fix underneath ────────────── */
 .pains { list-style: none; padding: 0; margin: 64px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 980px; }
@@ -112,11 +122,6 @@
 .price .btn { justify-self: start; grid-column: 1 / -1; }
 @media (max-width: 900px) { .price { grid-template-columns: 1fr; padding: 36px 26px 32px; } }
 
-/* Tap Done: the product in motion. */
-.loop-video { margin: 64px auto 0; max-width: 1056px; position: relative; isolation: isolate; }
-.loop-video::before { content: ''; position: absolute; inset: 8% 10%; z-index: -1; filter: blur(50px); background: radial-gradient(closest-side, rgba(59,130,246,.22), transparent 78%); }
-.loop-video video { display: block; width: 100%; height: auto; border-radius: 22px; background: var(--bg); box-shadow: 0 0 0 1px var(--line-2), 0 50px 100px -50px rgba(0,0,0,.9); }
-@media (max-width: 560px) { .loop-video { margin-top: 44px; } .loop-video video { border-radius: 14px; } }
 
 /* ─── Try it: an interactive Tap Done ───────────────────────────────── */
 .tryit { margin-top: 80px; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 72px; align-items: center; }
@@ -169,8 +174,6 @@
 @keyframes da-drop { from { opacity: 0; transform: translateY(-8cqw); } }
 @media (prefers-reduced-motion: reduce) { .da-inv, .da-toast { animation: none; } .da-done, .da-send { animation: none !important; } }
 
-/* Recap video */
-#watch .head { margin: 0 auto; text-align: center; }
 .tryit [hidden] { display: none !important; }
 .tryit-phone::before { inset: 6% 0; }
 .tryit { overflow-x: clip; overflow-y: visible; }
@@ -179,8 +182,44 @@
 .feature-tool { margin-top: 22px; font-size: 15px; color: var(--ink-3); }
 .feature-tool a { color: var(--sky); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(125,170,255,.35); }
 .feature-tool a:hover { text-decoration-color: currentColor; }
-/* Hero: the phone's screen plays the quote → paid → pay loop. */
-.device video { display: block; width: 100%; height: auto; aspect-ratio: 390 / 763; object-fit: cover; background: #09090b; }
-.stage-hero.is-live .sh-notif { opacity: 0; translate: 0 -16px; scale: .97; transition: opacity .35s ease, translate .55s cubic-bezier(.2,.9,.25,1.15), scale .55s cubic-bezier(.2,.9,.25,1.15); }
-.stage-hero.is-live .sh-notif.on { opacity: 1; translate: 0 0; scale: 1; }
-.stage-hero .sh-notif { background: rgba(38, 38, 46, 0.94); }
+
+/* The hero is tighter on the homepage so the film is in view on first load:
+   one-line headline on desktop; on phones, buttons side by side. */
+.hero.has-film { padding-top: 76px; }
+.has-film h1 { max-width: none; margin-top: 22px; font-size: clamp(44px, 6.3vw, 88px); line-height: 0.98; }
+.has-film .lede { margin-top: 20px; }
+.has-film .hero-cta { margin-top: 30px; }
+.has-film .hero-note { margin-top: 18px; }
+@media (max-width: 640px) {
+  .hero.has-film { padding-top: 36px; }
+  .has-film h1 { margin-top: 16px; font-size: clamp(42px, 12vw, 52px); }
+  .has-film .lede { margin-top: 16px; font-size: 17px; }
+  .has-film .hero-cta { margin-top: 24px; flex-wrap: nowrap; gap: 10px; }
+  .has-film .hero-cta .btn { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 12px; }
+  .has-film .hero-cta .long { display: none; }
+  .has-film .hero-note { margin-top: 14px; font-size: 13px; gap: 4px 14px; }
+  .has-film .film { margin-top: 28px; }
+}
+/* Short laptop screens: pull the film up further. */
+@media (min-width: 641px) and (max-height: 820px) {
+  .hero.has-film { padding-top: 44px; }
+  .has-film h1 { margin-top: 16px; font-size: clamp(44px, 5.2vw, 70px); }
+  .has-film .lede { font-size: 18px; }
+  .has-film .hero-cta { margin-top: 24px; }
+  .has-film .film { margin-top: 40px; }
+}
+
+/* Layout pass (2026-11-07). */
+/* Sound familiar: use the full width — four across on desktop, two on tablets. */
+.pains { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .pains { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .pains { grid-template-columns: 1fr; } }
+/* Schedule: heading and list start on the same line. */
+#schedule .stack-head { align-items: start; }
+/* Founder: one centred column (mark, line, quote, name) instead of a mostly empty left half. */
+.founder { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 30px; padding: 72px 56px 64px; }
+.founder-mark { align-items: center; gap: 14px; }
+.founder-mark svg { width: 56px; height: 56px; }
+.founder blockquote { max-width: 820px; }
+.founder .h2 { text-wrap: balance; }
+@media (max-width: 900px) { .founder { padding: 44px 22px 40px; gap: 22px; } .founder-mark svg { width: 46px; height: 46px; } }

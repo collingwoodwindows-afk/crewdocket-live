@@ -1,39 +1,42 @@
 <main id="main">
 
   <!-- ─── Hero ─────────────────────────────────────────────────────────── -->
-  <section class="hero" aria-labelledby="hero-h">
+  <section class="hero has-film" aria-labelledby="hero-h">
     <div class="wrap">
       <span class="eyebrow"><b>For owner-run crews</b><span>Built in Canada<span class="long"> by a window cleaner</span></span></span>
       <h1 id="hero-h" class="lit">Get your nights back.</h1>
       <p class="lede">You do the work. CrewDocket does the office&nbsp;&mdash; quotes, invoices, crew pay and customer texts, all from your phone.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-hero">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-glass" href="https://crewdocket-demo.web.app/">Try a sample business</a>
+        <a class="btn btn-glass" href="https://crewdocket-demo.web.app/"><span>Try a sample<span class="long"> business</span></span></a>
       </div>
       <p class="hero-note">
         <span><svg aria-hidden="true"><use href="#i-check"/></svg>Free right now</span>
         <span><svg aria-hidden="true"><use href="#i-check"/></svg>No card</span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg>Set up in about a minute</span>
+        <span><svg aria-hidden="true"><use href="#i-check"/></svg>Set up in a minute</span>
       </p>
 
-      <div class="stage-hero" aria-label="CrewDocket on a phone: a customer accepts a quote, the invoice is paid, and the crew member's pay adds up.">
-        <div class="device sh-phone"><div class="frame">
-          <div class="screen">
-            <div class="status" aria-hidden="true"><span>9:41</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-batt"/></svg></span></div>
-            <span class="island" aria-hidden="true"></span>
-            <video class="sh-video" src="/assets/video/hero-screen.mp4?v=3" poster="/assets/shots/quote-phone-600.webp?v=54f1f16fac" autoplay muted loop playsinline preload="auto" width="390" height="763" disablepictureinpicture
-                   aria-label="On the phone: the customer opens quote #1006 for $689.30 and taps accept, the invoice is marked paid in full, and the crew member's day shows $57 in pay."></video>
-            <span class="home" aria-hidden="true"></span>
-          </div>
-        </div></div>
-        <div class="notif sh-notif" role="img" aria-label="A phone alert from CrewDocket: Quote #1006 accepted by Marguerite Han. Total $689.30, Better package.">
-          <span class="notif-icon" aria-hidden="true"><svg><use href="#mark-app"/></svg></span>
-          <div aria-hidden="true">
-            <div class="notif-app"><span>CrewDocket</span><span>now</span></div>
-            <p class="notif-title">Quote #1006 accepted by Marguerite Han</p>
-            <p class="notif-text">Total $689.30 · Better package.</p>
-          </div>
+      <div class="film" data-chapters="0,4.5,9,13.5,18,22.5" data-length="27">
+        <div class="film-frame">
+          <picture class="film-poster">
+            <source media="(max-width: 700px)" srcset="/assets/video/film-tall.webp?v=1" width="864" height="1080">
+            <img src="/assets/video/film-wide.webp?v=1" width="1920" height="1200" alt="" fetchpriority="high" decoding="async">
+          </picture>
+          <video class="film-video" muted loop playsinline autoplay preload="auto" disablepictureinpicture
+                 aria-label="A 27-second tour of CrewDocket: the owner's home screen, a customer accepting a quote, the calendar with the weather, an invoice paid by e-transfer, a crew member's pay, and business texting.">
+            <source media="(max-width: 700px)" src="/assets/video/film-tall.mp4?v=1" type="video/mp4">
+            <source src="/assets/video/film-wide.mp4?v=1" type="video/mp4">
+          </video>
+          <button class="film-toggle" type="button" aria-label="Pause the tour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 4.5v15l12-7.5z"/></svg></button>
         </div>
+        <ol class="film-chapters" aria-label="Tour chapters">
+          <li><button type="button" data-i="0"><span class="fc-bar"><i></i></span><b>Your day</b><span class="fc-sub">What needs you, on one screen</span></button></li>
+          <li><button type="button" data-i="1"><span class="fc-bar"><i></i></span><b>Quotes</b><span class="fc-sub">Accepted from a link</span></button></li>
+          <li><button type="button" data-i="2"><span class="fc-bar"><i></i></span><b>Schedule</b><span class="fc-sub">Weather on the calendar</span></button></li>
+          <li><button type="button" data-i="3"><span class="fc-bar"><i></i></span><b>Get paid</b><span class="fc-sub">Invoiced when it&rsquo;s done</span></button></li>
+          <li><button type="button" data-i="4"><span class="fc-bar"><i></i></span><b>Crew pay</b><span class="fc-sub">Adds itself up</span></button></li>
+          <li><button type="button" data-i="5"><span class="fc-bar"><i></i></span><b>Texting</b><span class="fc-sub">Early access</span></button></li>
+        </ol>
       </div>
     </div>
   </section>
@@ -60,7 +63,7 @@
         <li><p class="pain">&ldquo;I do the invoices at the kitchen table after a ten-hour day.&rdquo;</p><p class="fix">Tap <b>Done</b> on the job and the invoice is already built from the quote they accepted, tax and all. One more tap sends it.</p></li>
         <li><p class="pain">&ldquo;I forget to bill jobs. I find them weeks later.&rdquo;</p><p class="fix">Finished jobs that haven&rsquo;t been invoiced sit at the top of your dashboard until they are.</p></li>
         
-        <li><p class="pain">&ldquo;What do I owe my guy? He&rsquo;s holding cash from three jobs.&rdquo;</p><p class="fix">Pay works out the way you pay: a share of the job, by the hour or flat. Cash he collected comes off. He sees it too.</p></li>
+        <li><p class="pain">&ldquo;What do I owe my guy? He&rsquo;s holding cash from three jobs.&rdquo;</p><p class="fix">Pay works out the way you pay: a share of the job, by the hour or flat. Cash they collected comes off. They see it too.</p></li>
         <li><p class="pain">&ldquo;Customers text my personal cell at 9pm.&rdquo;</p><p class="fix">Give them your business number instead. Texts land in CrewDocket, next to the job, not in your family group chat.</p></li>
         
       </ul>
@@ -429,15 +432,6 @@
   </section>
 
   <!-- ─── In 16 seconds ─────────────────────────────────────────────── -->
-  <section class="section tight-top" id="watch" aria-labelledby="watch-h">
-    <div class="wrap">
-      <div class="head reveal"><h2 class="h2" id="watch-h">The whole thing, in 16 seconds.</h2></div>
-      <figure class="loop-video reveal">
-        <video src="/assets/video/site-loop.mp4" poster="/assets/video/site-loop-poster.jpg" autoplay muted loop playsinline preload="metadata" width="1920" height="1080"
-               aria-label="A 16-second loop of CrewDocket: a customer accepts a quote, the invoice is already built, the crew member's pay adds up, and a customer texts the business number."></video>
-      </figure>
-    </div>
-  </section>
 
   <!-- ─── From Sam ─────────────────────────────────────────────────────── -->
   <section class="section tight-top" id="sam" aria-labelledby="sam-h">
