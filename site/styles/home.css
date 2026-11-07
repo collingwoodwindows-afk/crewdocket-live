@@ -100,3 +100,13 @@
 #crew .pay { width: min(520px, 100%); }
 #canada .pay-card { width: min(360px, 100%); }
 .stack-old li { color: var(--ink-2); }
+
+/* Founder, without a photo: the words are the picture. */
+.founder { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); padding: 56px; border-radius: 28px;
+  background: radial-gradient(90% 120% at 0% 0%, rgba(59,130,246,.16), transparent 55%), var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line-2); }
+.founder-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; color: var(--ink-3); font-size: 14px; }
+.founder-mark svg { width: 72px; height: 72px; filter: drop-shadow(0 0 24px var(--glow)); }
+.founder-mark .mark-sheet { stroke: #f4f4f6; } .founder-mark .mark-line { stroke: var(--cobalt); }
+.founder .h2 { margin-top: 0; font-size: clamp(32px, 3.8vw, 48px); }
+@media (max-width: 900px) { .founder { grid-template-columns: 1fr; padding: 34px 24px; gap: 28px; } .founder-mark svg { width: 52px; height: 52px; } }
