@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CrewDocket — the office for crews who work outside</title>
-  <meta name="description" content="Quotes customers accept from their phone, a schedule your crew can read, and invoices that get paid. One app for outdoor service crews, built in Canada.">
+  <title>CrewDocket — get your nights back</title>
+  <meta name="description" content="You finish the job, CrewDocket does the office: quotes, schedule, invoices, e-transfers and crew pay in one app. Built in Canada by a window cleaner, for owner-run crews.">
   <link rel="canonical" href="https://crewdocket.com/">
   <meta name="theme-color" content="#050506">
   <meta name="color-scheme" content="dark">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CrewDocket">
   <meta property="og:url" content="https://crewdocket.com/">
-  <meta property="og:title" content="CrewDocket — the office for crews who work outside">
+  <meta property="og:title" content="CrewDocket — get your nights back">
   <meta property="og:description" content="Quotes, scheduling, crew pay and invoices in one app. Built in Canada for outdoor service crews.">
   <meta property="og:image" content="https://crewdocket.com/og.jpg">
   <meta property="og:image:width" content="2400">
@@ -23,6 +23,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/site.css?v=cf9107c1d2">
+  <link rel="stylesheet" href="/styles/home.css?v=1">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":"https://crewdocket.com/#org","name":"CrewDocket","url":"https://crewdocket.com/","logo":"https://crewdocket.com/icon-512.png","email":"sam@crewdocket.com","address":{"@type":"PostalAddress","addressLocality":"Collingwood","addressRegion":"ON","addressCountry":"CA"}},
@@ -60,7 +61,7 @@
       <summary aria-label="Menu"><svg class="i-open" aria-hidden="true"><use href="#i-menu"/></svg><svg class="i-close" aria-hidden="true"><use href="#i-close"/></svg></summary>
       <nav class="menu-panel" aria-label="Menu">
         <a href="#how">How it works</a>
-        <a href="#more">Features</a>
+        <a href="#crew">Crew pay</a>
         <a href="#pricing">Pricing</a>
         <a href="#questions">Questions</a>
         <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-menu">Start free</a>
@@ -73,7 +74,7 @@
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#how">How it works</a>
-      <a href="#more">Features</a>
+      <a href="#crew">Crew pay</a>
       <a href="#pricing">Pricing</a>
       <a href="#questions">Questions</a>
     </nav>
@@ -89,24 +90,24 @@
   <!-- ─── Hero ─────────────────────────────────────────────────────────── -->
   <section class="hero" aria-labelledby="hero-h">
     <div class="wrap">
-      <span class="eyebrow"><b>Now live</b><span>Built in Canada<span class="long"> for outdoor service crews</span></span></span>
-      <h1 id="hero-h" class="lit">The office for crews who work outside.</h1>
-      <p class="lede">Quotes customers accept from their phone. A schedule your crew can read. Invoices that get paid. One app for the whole business, from the laptop at home to the phone in your pocket.</p>
+      <span class="eyebrow"><b>For owner-run crews</b><span>Built in Canada<span class="long"> by a window cleaner</span></span></span>
+      <h1 id="hero-h" class="lit">Get your nights back.</h1>
+      <p class="lede">You finish the job. CrewDocket does the office&nbsp;&mdash; the quote becomes the job, the job becomes the invoice, and your crew&rsquo;s pay adds itself up. No more kitchen-table paperwork after a ten-hour day.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-hero">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-glass" href="https://crewdocket-demo.web.app/">Try a sample business</a>
       </div>
       <p class="hero-note">
         <span><svg aria-hidden="true"><use href="#i-check"/></svg>Free right now</span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg>No card needed</span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg>Bring your client list</span>
+        <span><svg aria-hidden="true"><use href="#i-check"/></svg>No card</span>
+        <span><svg aria-hidden="true"><use href="#i-check"/></svg>Set up in about a minute</span>
       </p>
 
       <div class="scene">
         <div class="tilt">
           <div class="window">
             <img src="/assets/shots/dashboard.webp?v=713b29760f" srcset="/assets/shots/dashboard-1440.webp?v=fc015b2d19 1440w, /assets/shots/dashboard.webp?v=713b29760f 2880w" sizes="(max-width: 860px) calc(100vw - 40px), 1056px" width="1440" height="900" fetchpriority="high"
-                 alt="The CrewDocket dashboard for a sample business: $540 on the board today, a two-week strip with the weather, today's two jobs with their crew, and what needs attention — an accepted quote to book, new leads, regulars due and a lead going cold.">
+                 alt="The CrewDocket dashboard for a sample business: $540 on the board today, a two-week strip with the weather, today's two jobs with their crew, and what needs attention.">
           </div>
         </div>
         <div class="device"><div class="frame">
@@ -141,448 +142,178 @@
     </div>
   </section>
 
-  <!-- ─── Facts ────────────────────────────────────────────────────────── -->
-  <section class="facts" aria-label="CrewDocket in numbers">
+  <!-- ─── Sound familiar? ───────────────────────────────────────────────── -->
+  <section class="section" id="familiar" aria-labelledby="familiar-h">
     <div class="wrap">
-      <dl class="facts-grid reveal">
-        <div class="glass"><dt class="lit">9</dt><dd>trades set up out of the box, from window cleaning to snow removal</dd></div>
-        <div class="glass"><dt class="lit">13</dt><dd>provinces and territories, with their sales tax built in</dd></div>
-        <div class="glass"><dt class="lit">0</dt><dd>apps your customers need to install to see a quote or an invoice</dd></div>
-        <div class="glass"><dt class="lit">1</dt><dd>page for each customer: what they owe, their quotes and their next visit</dd></div>
-      </dl>
+      <div class="head reveal">
+        <h2 class="h2" id="familiar-h">Sound familiar?</h2>
+        <p class="sub">If you&rsquo;re still on the ladder all day, the office happens at night. Here&rsquo;s what CrewDocket takes off your plate.</p>
+      </div>
+      <ul class="pains reveal">
+        <li><p class="pain">&ldquo;I do the invoices at the kitchen table after a ten-hour day.&rdquo;</p><p class="fix">Tap <b>Done</b> on the job and the invoice is already built from the quote they accepted, tax and all. One more tap sends it.</p></li>
+        <li><p class="pain">&ldquo;I forget to bill jobs. I find them weeks later.&rdquo;</p><p class="fix">Finished jobs that haven&rsquo;t been invoiced sit at the top of your dashboard until they are.</p></li>
+        <li><p class="pain">&ldquo;I can&rsquo;t tell who&rsquo;s paid. The e-transfers are buried in my email.&rdquo;</p><p class="fix">Paste in your Interac emails and each deposit lines up with its invoice. You approve, it&rsquo;s marked paid.</p></li>
+        <li><p class="pain">&ldquo;What do I owe my guy? He&rsquo;s holding cash from three jobs.&rdquo;</p><p class="fix">Pay works out the way you pay: a share of the job, by the hour or flat. Cash he collected comes off. He sees it too.</p></li>
+        <li><p class="pain">&ldquo;I type the same customer into four different apps.&rdquo;</p><p class="fix">Type them once. Their quotes, visits, photos, invoices and payments all hang off that one name.</p></li>
+        <li><p class="pain">&ldquo;Rain day. Fifteen texts to move everyone.&rdquo;</p><p class="fix">Move the whole day to the next clear one. Every customer&rsquo;s text is already written&nbsp;&mdash; one tap each.</p></li>
+      </ul>
     </div>
   </section>
 
-  <!-- ─── How it works ─────────────────────────────────────────────────── -->
-  <section class="section" id="how" aria-labelledby="how-h">
+  <!-- ─── The loop ─────────────────────────────────────────────────────── -->
+  <section class="section tight-top" id="how" aria-labelledby="how-h">
     <div class="wrap">
-      <div class="reveal">
-        <span class="kicker">How it works</span>
-        <h2 class="h2 lit" id="how-h">From &ldquo;can you come Thursday?&rdquo; to paid.</h2>
-        <p class="sub">Every job takes the same five steps. CrewDocket keeps each one to a tap or two, and shows you which jobs are stuck where.</p>
+      <div class="head reveal">
+        <h2 class="h2 lit" id="how-h">Tap Done. That&rsquo;s the office.</h2>
+        <p class="sub">One customer, typed once, carried all the way through. Nothing gets retyped, nothing slips, and nothing goes to a customer until you press send.</p>
       </div>
-      <ol class="steps reveal">
-        <li><a class="glass" href="#requests"><span class="n">1</span><h3>A request comes in</h3><p>From the form on your website, a call or a text.</p><span class="go">See it <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
-        <li><a class="glass" href="#quotes"><span class="n">2</span><h3>You quote it</h3><p>One price, or Good, Better and Best with extras.</p><span class="go">See it <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
-        <li><a class="glass" href="#schedule"><span class="n">3</span><h3>You book it</h3><p>Drag it onto a day, with the weather in view.</p><span class="go">See it <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
-        <li><a class="glass" href="#crew"><span class="n">4</span><h3>The crew does it</h3><p>Where to be, what to do, what they've earned.</p><span class="go">See it <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
-        <li><a class="glass" href="#paid"><span class="n">5</span><h3>You get paid</h3><p>The invoice is one tap from the finished job.</p><span class="go">See it <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+      <ol class="loop reveal">
+        <li><span class="n">1</span><h3>They say yes from the couch</h3><p>Send a quote link. They pick Good, Better or Best, tick extras and accept. No app, no account.</p></li>
+        <li><span class="n">2</span><h3>It&rsquo;s on the schedule</h3><p>Drag it onto a day with the weather in view. Your crew sees it on their phone.</p></li>
+        <li><span class="n">3</span><h3>The crew taps Done</h3><p>Before-and-after photos from the driveway. Their pay for the job adds itself up.</p></li>
+        <li><span class="n">4</span><h3>The invoice is already built</h3><p>Same lines and price they accepted, tax included, photos underneath. Send it in a tap.</p></li>
+        <li><span class="n">5</span><h3>You see who paid</h3><p>E-transfer, cash or cheque. Paid comes off the list; unpaid gets a reminder that&rsquo;s already written.</p></li>
       </ol>
-    </div>
-  </section>
-
-  <!-- ─── 01 Requests ──────────────────────────────────────────────────── -->
-  <section class="section tight-top" id="requests" aria-labelledby="requests-h">
-    <div class="wrap feature">
-      <div class="feature-copy reveal">
-        <span class="kicker"><span class="n">1</span>Requests</span>
-        <h2 class="h2 lit" id="requests-h">Every request lands in one place.</h2>
-        <p class="sub">Put your request form on your website or Facebook page. When someone asks for a quote, it arrives as a lead with what they need and how to reach them &mdash; and with alerts on, your phone tells you.</p>
-        <ul class="checks">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>A form that looks like you:</b> your name, your number, your services.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Instant estimates, if you want them.</b> Customers see a price from your price book as they ask, and the request lands priced &mdash; one tap from a quote.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Calls and texts count too.</b> Add a lead from your phone in a few taps.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Nobody waits a week for a price.</b> Leads going cold are flagged on your dashboard.</span></li>
-        </ul>
-      </div>
-      <div class="stage st-requests reveal">
-        <img class="form lift fade" src="/assets/frags/reqform.webp?v=0b84052d78" width="1074" height="2295" loading="lazy" decoding="async"
-             alt="A business's request form on a phone: its monogram and name, 'Ask for a quote', the services it offers with Interior + exterior windows picked, when they'd like it done, and the customer's name and number filled in.">
-        <div class="notif" role="img" aria-label="A phone alert: New request: Priscilla Vance. Interior + exterior windows, (705) 555-0147.">
-          <span class="notif-icon" aria-hidden="true"><svg><use href="#mark-app"/></svg></span>
-          <div aria-hidden="true">
-            <div class="notif-app"><span>CrewDocket</span><span>now</span></div>
-            <p class="notif-title">New request: Priscilla Vance</p>
-            <p class="notif-text">Interior + exterior windows · <span class="nw">(705) 555-0147</span></p>
-          </div>
-        </div>
+      <div class="loop-shots reveal" aria-hidden="false">
+        <figure class="glass panel tight"><img src="/assets/frags/accept.webp?v=8f272bb920" width="948" height="1605" loading="lazy" decoding="async" alt="'Ready to go ahead?' with a button to accept quote #1006 for $689.30, and buttons to call or text the business."><figcaption>What your customer sees</figcaption></figure>
+        <figure class="glass panel tight"><img src="/assets/frags/paid-top.webp?v=1f3afd24d8" width="1074" height="1176" loading="lazy" decoding="async" alt="A paid invoice as the customer sees it: invoice #1011, 'Paid in full', $395.50 by e-transfer, and the page is their receipt."><figcaption>And when it&rsquo;s paid</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <!-- ─── 02 Quotes ────────────────────────────────────────────────────── -->
-  <section class="section tight-top" id="quotes" aria-labelledby="quotes-h">
-    <div class="wrap feature flip">
-      <div class="feature-copy reveal">
-        <span class="kicker"><span class="n">2</span>Quotes</span>
-        <h2 class="h2 lit" id="quotes-h">Quotes they can say yes to from the couch.</h2>
-        <p class="sub">Send a link by text or email. Your customer opens a clean page with your business name on it, picks a package, ticks any extras and accepts. No app, no account, no printing.</p>
-        <ul class="checks">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Packages and extras.</b> Offer Good, Better and Best with optional add-ons. The total updates as they choose.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Templates for the jobs you quote every week.</b> Save one once &mdash; lines, packages, what&rsquo;s included &mdash; and the next quote is built in a tap.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>They pick the day, too.</b> Turn on online booking and they choose from the days you have room on as they accept &mdash; you book it in one tap.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Know when they&rsquo;re reading it.</b> You get an alert the first time they open it, and another when they decide.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>A link that looks like you.</b> In their messages, the preview shows your business name and the quote number.</span></li>
-        </ul>
-      </div>
-      <div class="stage st-quotes reveal">
-        <div class="card glass"><img src="/assets/frags/packages.webp?v=9c633f44a6" width="948" height="1788" loading="lazy" decoding="async"
-             alt="The customer choosing a package: Good $519.80, Better $689.30 (picked) or Best $892.70, with eavestrough cleaning ticked as an extra."></div>
-        <img class="accept lift fade" src="/assets/frags/accept.webp?v=8f272bb920" width="948" height="1605" loading="lazy" decoding="async"
-             alt="'Ready to go ahead?' with a button to accept quote #1006 for $689.30, and buttons to call or text the business.">
-        <div class="notif" role="img" aria-label="A phone alert: Marguerite Han opened quote #1006. They are looking at it now.">
-          <span class="notif-icon" aria-hidden="true"><svg><use href="#mark-app"/></svg></span>
-          <div aria-hidden="true">
-            <div class="notif-app"><span>CrewDocket</span><span>now</span></div>
-            <p class="notif-title">Marguerite Han opened quote #1006</p>
-            <p class="notif-text">They are looking at it now.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── 03 Schedule ──────────────────────────────────────────────────── -->
-  <section class="section tight-top" id="schedule" aria-labelledby="schedule-h">
+  <!-- ─── What it replaces ─────────────────────────────────────────────── -->
+  <section class="section tight-top" id="replaces" aria-labelledby="replaces-h">
+    <span id="more" aria-hidden="true"></span>
     <div class="wrap">
-      <div class="stack-head reveal">
-        <div>
-          <span class="kicker"><span class="n">3</span>Schedule</span>
-          <h2 class="h2 lit" id="schedule-h">A week you can see at a glance.</h2>
-          <p class="sub">Drag a client onto a day to book them. The forecast sits on every day, so a rainy Thursday shows up before it wrecks one.</p>
-        </div>
-        <ul class="checks">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Weather on the calendar,</b> with a heads-up when rain is likely.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Rain day? Move the whole day.</b> Pick the next clear day and every job moves at once. Each customer&rsquo;s text is already written &mdash; one tap each.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Regulars come up when they&rsquo;re due.</b> You decide when to book them. Nothing books itself.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>A day sheet for the crew</b> with every stop, in order.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>In your phone&rsquo;s own calendar.</b> Every job in Google, Apple or Outlook Calendar &mdash; each crew member sees just theirs &mdash; and it keeps up when jobs move.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Every job in one place:</b> address, notes, photos, who&rsquo;s on it, and one tap to call, text or get directions.</span></li>
-        </ul>
+      <div class="head reveal">
+        <h2 class="h2" id="replaces-h">One app instead of the pile.</h2>
+        <p class="sub">Most crews run on a quote app, an invoice app, a calendar, a notebook, a spreadsheet for crew pay and their personal phone&nbsp;&mdash; and none of them talk to each other. That was me for years.</p>
       </div>
-      <div class="stage st-schedule reveal">
-        <div class="window">
-          <img src="/assets/shots/calendar.webp?v=dde94bc771" srcset="/assets/shots/calendar-1440.webp?v=b3900f9859 1440w, /assets/shots/calendar.webp?v=dde94bc771 2880w" sizes="(max-width: 760px) calc(100vw - 40px), 1200px" width="1440" height="900" loading="lazy" decoding="async"
-               alt="The calendar: a client list to drag from, the month with job dots and weather, and today's timeline with the morning's booked job.">
-        </div>
-        <!-- Phones: the calendar as it is on a phone. The desktop window at
-             350px wide was a picture of text nobody could read. -->
-        <div class="device sched-phone"><div class="frame">
-          <div class="screen">
-            <div class="status" aria-hidden="true"><span>9:41</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-batt"/></svg></span></div>
-            <span class="island" aria-hidden="true"></span>
-            <img src="/assets/shots/calendar-phone.webp?v=da4216da96" srcset="/assets/shots/calendar-phone-600.webp?v=28d48207e6 600w, /assets/shots/calendar-phone.webp?v=da4216da96 1170w" sizes="300px" width="390" height="763" loading="lazy" decoding="async"
-                 alt="The calendar on a phone: the week as a strip of days, today's two jobs and who is on each, and a Move day button for rain.">
-            <span class="home" aria-hidden="true"></span>
-          </div>
-        </div></div>
-        <div class="zoom glass panel">
-          <img src="/assets/frags/forecast.webp?v=e763054341" width="1492" height="400" loading="lazy" decoding="async"
-               alt="Close-up of the two-week strip: each day's forecast and booked total, and 'Rain likely Thu — plan interiors'.">
+      <div class="stack reveal">
+        <ul class="stack-old" aria-label="What you might use now">
+          <li>Quote app</li><li>Invoice app</li><li>Calendar</li><li>Notebook</li><li>Crew-pay spreadsheet</li><li>Texting from your own phone</li><li>Digging through email for e-transfers</li>
+        </ul>
+        <div class="stack-arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></div>
+        <div class="stack-new">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg>
+          <p><b>CrewDocket</b>One login, one customer list, on your phone and your computer.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="beam" aria-hidden="true"></div>
-
-  <!-- ─── 04 Crew ──────────────────────────────────────────────────────── -->
-  <section class="section" id="crew" aria-labelledby="crew-h">
+  <!-- ─── Crew pay ─────────────────────────────────────────────────────── -->
+  <section class="section tight-top" id="crew" aria-labelledby="crew-h">
     <div class="wrap feature">
       <div class="feature-copy reveal">
-        <span class="kicker"><span class="n">4</span>Your crew</span>
-        <h2 class="h2 lit" id="crew-h">Your crew gets their day, and their pay.</h2>
-        <p class="sub">Invite each person with a link. On their phone they see today&rsquo;s jobs, where to go, and what they&rsquo;ve earned &mdash; worked out the way you pay them.</p>
+        <span class="kicker">Your crew</span>
+        <h2 class="h2" id="crew-h">Know exactly what you owe your guys.</h2>
+        <p class="sub">Set each person&rsquo;s pay the way you actually pay them: a share of the job, by the hour, or a flat day. It adds up as jobs are marked done. Cash they collected from customers comes off what you owe. They see their own number on their phone, so there&rsquo;s nothing to argue about on payday.</p>
         <ul class="checks">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>A share of the job or by the hour.</b> Set it per person. Their pay adds up as jobs are marked done.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Their own sign-in.</b> No shared password. When someone leaves, remove them and they can&rsquo;t sign back in.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>A checklist on every job.</b> What &ldquo;done&rdquo; means for each service, ticked off on the phone &mdash; your trade&rsquo;s basics are already filled in.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Done and photographed on site.</b> Mark the job done and add before-and-after photos from the driveway.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Signed off before you leave.</b> Hand the customer the phone; their name and signature go on the job and on the invoice they open.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Works on any phone.</b> Add it to the home screen and it opens full-screen, like any other app.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Today&rsquo;s jobs, addresses and pay on each person&rsquo;s phone</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Their own sign-in. Remove them and they&rsquo;re out</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Bonuses, cash kept and what you&rsquo;ve already paid, all on the record</li>
         </ul>
       </div>
-      <div class="stage st-crew reveal">
-        <div class="device"><div class="frame">
-          <div class="screen">
-            <div class="status" aria-hidden="true"><span>9:41</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-batt"/></svg></span></div>
-            <span class="island" aria-hidden="true"></span>
-            <img src="/assets/shots/crew-today.webp?v=c403801673" srcset="/assets/shots/crew-today-600.webp?v=bedd261eda 600w, /assets/shots/crew-today.webp?v=c403801673 1170w" sizes="300px" width="390" height="763" loading="lazy" decoding="async"
-                 alt="A crew member's Today screen: their pay today, the day's job at 9am with the address, and call, text and map buttons.">
-            <span class="home" aria-hidden="true"></span>
-          </div>
-        </div></div>
+      <div class="art reveal">
         <div class="pay glass panel tight"><img src="/assets/frags/crewpay.webp?v=d35476e5a8" width="1026" height="600" loading="lazy" decoding="async"
              alt="The crew member's My Pay: 'Riverside Window Care owes you $49', worked out as their 30% cut of client-paid jobs, plus bonuses, minus cash kept and what was already paid."></div>
       </div>
     </div>
   </section>
 
-  <!-- ─── 05 Paid ──────────────────────────────────────────────────────── -->
-  <section class="section tight-top" id="paid" aria-labelledby="paid-h">
+  <!-- ─── Canadian ─────────────────────────────────────────────────────── -->
+  <section class="section tight-top" id="canada" aria-labelledby="canada-h">
     <div class="wrap feature flip">
       <div class="feature-copy reveal">
-        <span class="kicker"><span class="n">5</span>Getting paid</span>
-        <h2 class="h2 lit" id="paid-h">Invoice from the finished job. Get paid by e-transfer.</h2>
-        <p class="sub">When a job&rsquo;s done, its invoice is one tap away with the price and tax already on it. Your customer gets a page with your e-transfer address and a button to copy it &mdash; and it turns into their receipt when you mark it paid.</p>
+        <span class="kicker">Built here</span>
+        <h2 class="h2" id="canada-h">Canadian, not converted.</h2>
+        <p class="sub">Your province&rsquo;s HST or GST is set when you sign up. Every invoice shows your e-transfer address with a copy button, and paid ones turn into the customer&rsquo;s receipt. At quarter-end, the tax you owe is worked out for you, with a spreadsheet for your accountant.</p>
         <ul class="checks">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>The photos come with the bill.</b> The crew&rsquo;s before-and-after shots sit right under the total on the invoice your customer opens.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Not sent, sent, opened, paid.</b> Every invoice says where it stands, so you know who to chase.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>A chase list</b> of everything unpaid, oldest first, with the reminder already written.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Cash and cheque count too.</b> Mark it paid in a tap and it comes off the list.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>HST, GST, GST&nbsp;+&nbsp;QST, every province and territory</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Interac e-transfer on every invoice, matched to it when you paste the email</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Dollars and dates written the Canadian way</li>
         </ul>
       </div>
-      <div class="stage st-paid reveal">
-        <img class="paid-card lift fade" src="/assets/frags/paid-top.webp?v=1f3afd24d8" width="1074" height="1176" loading="lazy" decoding="async"
-             alt="A paid invoice as the customer sees it: invoice #1011, 'Paid in full', and 'Payment received — thank you. $395.50 by e-transfer — this page is your receipt.'">
+      <div class="art reveal">
         <img class="pay-card lift" src="/assets/frags/pay.webp?v=4b0f238df0" width="948" height="1611" loading="lazy" decoding="async"
              alt="How to pay, on an unpaid invoice: Interac e-Transfer to the business's address with a Copy address button, or cash or cheque in person.">
       </div>
     </div>
   </section>
 
-  <!-- ─── Every morning ────────────────────────────────────────────────── -->
-  <section class="section tight-top" aria-labelledby="morning-h">
+  <!-- ─── From Sam ─────────────────────────────────────────────────────── -->
+  <section class="section tight-top" id="sam" aria-labelledby="sam-h">
     <div class="wrap">
-      <div class="stack-head reveal">
-        <div>
-          <span class="kicker">Every morning</span>
-          <h2 class="h2 lit" id="morning-h">Start the day knowing what needs you.</h2>
-          <p class="sub">The dashboard gathers what&rsquo;s stuck &mdash; invoices nobody has sent, quotes to book, new requests, regulars who are due, leads going cold. Turn on alerts and your phone taps you on the shoulder when something happens during the day.</p>
-        </div>
-        <ul class="checks">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Today on one screen:</b> the jobs, the crew, the weather and what&rsquo;s on the board.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Alerts that matter:</b> a new request, a quote opened, a quote accepted or declined.</span></li>
-        </ul>
-      </div>
-      <div class="stage st-morning reveal">
-        <div class="glass panel"><img src="/assets/frags/attention.webp?v=ba10f11a6f" width="726" height="746" loading="lazy" decoding="async"
-             alt="Needs attention: two invoices to send, an accepted quote to book for Curtis Behn, two new leads, and a lead going cold for 13 days."></div>
-        <div class="alerts">
-          <div class="notif" role="img" aria-label="A phone alert, two hours ago: New request: Priscilla Vance. Interior + exterior windows, (705) 555-0147.">
-            <span class="notif-icon" aria-hidden="true"><svg><use href="#mark-app"/></svg></span>
-            <div aria-hidden="true"><div class="notif-app"><span>CrewDocket</span><span>2h ago</span></div><p class="notif-title">New request: Priscilla Vance</p><p class="notif-text">Interior + exterior windows · <span class="nw">(705) 555-0147</span></p></div>
-          </div>
-          <div class="notif" role="img" aria-label="A phone alert, forty minutes ago: Marguerite Han opened quote #1006.">
-            <span class="notif-icon" aria-hidden="true"><svg><use href="#mark-app"/></svg></span>
-            <div aria-hidden="true"><div class="notif-app"><span>CrewDocket</span><span>40m ago</span></div><p class="notif-title">Marguerite Han opened quote #1006</p><p class="notif-text">They are looking at it now.</p></div>
-          </div>
-          <div class="notif" role="img" aria-label="A phone alert, just now: Quote #1006 accepted by Marguerite Han. Total $689.30, Better package.">
-            <span class="notif-icon" aria-hidden="true"><svg><use href="#mark-app"/></svg></span>
-            <div aria-hidden="true"><div class="notif-app"><span>CrewDocket</span><span>now</span></div><p class="notif-title">Quote #1006 accepted by Marguerite Han</p><p class="notif-text">Total $689.30 · Better package.</p></div>
-          </div>
-        </div>
-      </div>
+      <figure class="founder reveal">
+        <div class="founder-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path class="mark-sheet" d="M6 16v10M14 16h12M14 26h12" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M14 6h12" stroke-width="4" stroke-linecap="round"/></svg><span>Made in Collingwood, Ontario</span></div>
+        <blockquote>
+          <h2 class="h2" id="sam-h">Built by a crew owner, not a software company.</h2>
+          <p>&ldquo;I run Collingwood Window Cleaning. For years I did quotes in one app, invoices in another, texted customers from my own phone and worked out what I owed my guys from memory and old messages. I built CrewDocket because I needed it.&rdquo;</p>
+          <figcaption><b>Sam Cullen</b> &middot; owner, Collingwood Window Cleaning &middot; <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a></figcaption>
+        </blockquote>
+      </figure>
     </div>
   </section>
 
-  <!-- ─── Everything else ──────────────────────────────────────────────── -->
-  <section class="section tight-top" id="more" aria-labelledby="more-h">
+  <!-- ─── Straight answer (kept) ───────────────────────────────────────── -->
+  <section class="section tight-top" id="next" aria-labelledby="next-h">
     <div class="wrap">
-      <div class="center reveal">
-        <span class="kicker">Also in the box</span>
-        <h2 class="h2 lit" id="more-h">The rest of the office, handled.</h2>
-      </div>
-      <div class="bento reveal">
-        <article class="wide glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-import"/></svg></span>
-          <h3>Bring your clients with you</h3>
-          <p>Export a spreadsheet from Jobber, Housecall Pro, QuickBooks, Google Contacts or your own, and import it. Columns are matched by their names, and duplicates are caught.</p>
-          <div class="map" role="table" aria-label="How spreadsheet columns are matched">
-            <div role="row"><span role="columnheader">Your spreadsheet</span><span></span><span role="columnheader">CrewDocket</span></div>
-            <div role="row"><code role="cell">Display Name</code><svg aria-hidden="true"><use href="#i-arrow"/></svg><b role="cell">Name</b></div>
-            <div role="row"><code role="cell">Mobile Phone</code><svg aria-hidden="true"><use href="#i-arrow"/></svg><b role="cell">Phone</b></div>
-            <div role="row"><code role="cell">E-mails</code><svg aria-hidden="true"><use href="#i-arrow"/></svg><b role="cell">Email</b></div>
-            <div role="row"><code role="cell">Billing Street 1</code><svg aria-hidden="true"><use href="#i-arrow"/></svg><b role="cell">Address</b></div>
-          </div>
-        </article>
-        <article class="tall glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-percent"/></svg></span>
-          <h3>Sales tax for your province</h3>
-          <p>Set when you sign up, from your phone number or time zone. At filing time, Profit shows the tax to report for the quarter, less what you paid on expenses, with a spreadsheet of invoices for your accountant.</p>
-          <ul class="rates">
-            <li>Ontario <b>HST 13%</b></li>
-            <li>Quebec <b>GST + QST 14.975%</b></li>
-            <li>Nova Scotia <b>HST 14%</b></li>
-            <li>New Brunswick, Newfoundland and Labrador, PEI <b>HST 15%</b></li>
-            <li>Alberta and the territories <b>GST 5%</b></li>
-            <li>BC, Saskatchewan, Manitoba <b>GST 5%</b></li>
-          </ul>
-          <p class="rates-note">In BC, Saskatchewan and Manitoba, add provincial sales tax in Settings if your service needs it.</p>
-        </article>
-        <article class="glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-repeat"/></svg></span>
-          <h3>Regular customers</h3>
-          <p>Put regulars on a plan. They show up when they&rsquo;re due, and booking them is one tap.</p>
-        </article>
-        <article class="glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-camera"/></svg></span>
-          <h3>Job photos</h3>
-          <p>Before-and-after pictures saved on the job. Location data is stripped out before they&rsquo;re stored.</p>
-        </article>
-        <article class="glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-chart"/></svg></span>
-          <h3>Profit</h3>
-          <p>What came in, what the crew earned, what you spent on fuel and materials, and what&rsquo;s left &mdash; by week, by month and by job.</p>
-        </article>
-        <article class="glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-download"/></svg></span>
-          <h3>Your data, any time</h3>
-          <p>One button in Settings downloads a copy of your whole business to your computer.</p>
-        </article>
-        <article class="glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-devices"/></svg></span>
-          <h3>Phone and computer</h3>
-          <p>Same account, same numbers, live on both. Plan the week at the desk, run the day from the truck.</p>
-        </article>
-        <article class="wide glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-person"/></svg></span>
-          <h3>Every customer gets their own page</h3>
-          <p>One link that keeps itself up to date: what they owe and how to pay, quotes waiting on them, visits coming up and what was done lately. They can pick another day for a visit from the days you have room on, or book past work again &mdash; you answer with one tap.</p>
-          <ul class="rates" aria-label="What a customer sees on their page (sample)">
-            <li>To pay <b>$124.30 &middot; 2 bills</b></li>
-            <li>Waiting on you <b>Fall cleanup quote</b></li>
-            <li>Coming up <b>Tuesday &middot; 9am</b></li>
-          </ul>
-        </article>
-        <article class="glass">
-          <span class="ic-box"><svg aria-hidden="true"><use href="#i-code"/></svg></span>
-          <h3>A website page, free</h3>
-          <p>No website? Your request link is a page of its own: your services, prices if you show them, reviews and a quote form. Have one? Copy one line into Wix, Squarespace or WordPress.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── Not live yet ─────────────────────────────────────────────────── -->
-  <section class="section tight-top" aria-labelledby="next-h">
-    <div class="wrap">
-      <div class="reveal">
-        <span class="kicker">Straight answer</span>
-        <h2 class="h2 lit" id="next-h">Two things that aren&rsquo;t live yet.</h2>
+      <div class="head reveal">
+        <h2 class="h2" id="next-h">Straight answer: two things that aren&rsquo;t live yet.</h2>
         <p class="sub">Better you read it here than find out after you&rsquo;ve set up.</p>
       </div>
-      <div class="next reveal">
-        <article class="next-card next-wide glass">
-          <div class="copy">
-            <span class="tag">In the works</span>
-            <h3>A business number that texts from inside CrewDocket.</h3>
-            <p>Texts in and out in one inbox, shared with your office. When a customer writes &ldquo;can you do Thursday at 9?&rdquo;, the booking is one tap.</p>
-            <p class="today"><b>Today:</b> every Text button writes the message and opens it on your phone, so it goes from your own number. Nothing is ever sent without you pressing send.</p>
-          </div>
-          <div class="device"><div class="frame">
-            <div class="screen">
-              <div class="status" aria-hidden="true"><span>9:41</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-batt"/></svg></span></div>
-              <span class="island" aria-hidden="true"></span>
-              <img src="/assets/shots/thread-phone.webp?v=40ec1ed47d" srcset="/assets/shots/thread-phone-600.webp?v=52bda3aa44 600w, /assets/shots/thread-phone.webp?v=40ec1ed47d 1170w" sizes="(max-width: 620px) 70vw, 240px" width="390" height="763" loading="lazy" decoding="async"
-                   alt="A preview of texting inside CrewDocket: the customer asks 'Can you do thursday at 9?' and a button offers to book Thursday, Oct 1 at 9am.">
-            <span class="home" aria-hidden="true"></span>
-            </div>
-          </div></div>
-        </article>
-        <article class="next-card glass">
-          <span class="tag">In the works</span>
-          <h3>Card payments on invoices.</h3>
-          <p>A pay-by-card button on the invoice page, with the money going to your own account.</p>
-          <p class="today"><b>Today:</b> invoices show your e-transfer address and cash or cheque details. You mark an invoice paid when the money lands.</p>
-        </article>
+      <div class="soon reveal">
+        <div class="glass panel"><h3>A business number that texts from inside CrewDocket</h3><p>Today, every Text button writes the message and opens it on your phone, so it goes from your own number. Nothing is ever sent without you pressing send.</p></div>
+        <div class="glass panel"><h3>Card payments on invoices</h3><p>Today, invoices show your e-transfer address and cash or cheque details. You mark an invoice paid when the money lands.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- ─── Pricing ──────────────────────────────────────────────────────── -->
+  <!-- ─── Price ────────────────────────────────────────────────────────── -->
   <section class="section tight-top" id="pricing" aria-labelledby="pricing-h">
     <div class="wrap">
-      <div class="center reveal">
-        <span class="kicker">Pricing</span>
-        <h2 class="h2 lit" id="pricing-h">What it costs.</h2>
-      </div>
-      <div class="price glass reveal">
-        <div class="price-main">
-          <p class="price-label">Today</p>
-          <div class="price-big lit">Free</div>
-          <p class="price-sub">Everything on this page, for you and your whole crew.</p>
-          <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-pricing">Start your workspace <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <div class="price glass panel reveal">
+        <div>
+          <h2 class="h2" id="pricing-h">Free right now. For the whole crew.</h2>
+          <p class="sub">No card, so there&rsquo;s nothing to cancel. When paid plans come, the price goes on this page first, and nothing is ever charged without a price you&rsquo;ve agreed to.</p>
         </div>
-        <ul class="price-list">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>No card to enter, so there&rsquo;s nothing to cancel.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Import your client list on day one.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your data downloads with one button, whenever you like.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Nothing is ever charged without a price you&rsquo;ve agreed to.</span></li>
+        <ul class="checks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Everyone on your crew, no per-person fees</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Bring your client list from Jobber, Housecall Pro, QuickBooks or a spreadsheet</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Your whole business downloads with one button, any time. It&rsquo;s your data</li>
         </ul>
+        <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-pricing">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
-      <p class="price-fine">Paid plans aren&rsquo;t set yet. When they are, the price goes on this page first.</p>
     </div>
   </section>
 
   <!-- ─── Questions ────────────────────────────────────────────────────── -->
-  <!-- whats-new:start -->
-  <section class="section tight-top home-news" aria-labelledby="home-news-h">
-    <div class="wrap">
-      <div class="glass news-strip">
-        <div class="news-strip-head">
-          <span class="kicker" id="home-news-h">What&rsquo;s new &middot; <time datetime="2026-10-20">October 20</time></span>
-          <a class="news-strip-all" href="/whats-new">Everything that&rsquo;s shipped <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-        <ul class="news-strip-list">
-          <li><a href="/help/send-an-invoice"><b>Send it from your phone in a tap</b><span>Invoice, quote and crew-invite links open your phone’s share sheet — Messages, WhatsApp, email. A job done for someone with no number on file offers “Send invoice”, and a new client’s sheet says “Add their number”.</span></a></li>
-          <li><a href="/help/customer-page"><b>Dates and amounts you can trust</b><span>Your customer’s page drops a visit from “Coming up” once its day has gone by, even in a quiet week. And every job, lead and plan row shows the exact amount: $82.50, not $83.</span></a></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  <!-- whats-new:end -->
-
   <section class="section tight-top" id="questions" aria-labelledby="questions-h">
     <div class="wrap qa">
       <div class="qa-side reveal">
-        <span class="kicker">Questions</span>
-        <h2 class="h2 lit" id="questions-h">What people ask first.</h2>
-        <p class="sub">How-to guides are in the <a href="/help">help centre</a>. Something else? Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>. The person who built CrewDocket answers.</p>
+        <h2 class="h2" id="questions-h">What people ask first.</h2>
+        <p class="sub">More in the <a href="/help">help centre</a>. Something else? Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a>. The person who built it answers.</p>
       </div>
       <div class="faq reveal">
-        <details>
-          <summary>Who is CrewDocket for?</summary>
-          <p>Owner-run crews that work outside: window cleaning, pressure washing, gutters, lawns and landscaping, snow, holiday lights, painting, pools and property maintenance. One truck or several.</p>
-        </details>
-        <details>
-          <summary>Does it work outside Canada?</summary>
-          <p>It&rsquo;s built for Canada first: sales tax by province, Interac e-Transfer on invoices, and dates and dollars written the Canadian way. Outside Canada the tax setup won&rsquo;t fit yet.</p>
-        </details>
-        <details>
-          <summary>How do customers get their quotes and invoices?</summary>
-          <p>As a link, sent by text or email. It opens a page with your business name on it. They don&rsquo;t install anything or make an account.</p>
-        </details>
-        <details>
-          <summary>Does CrewDocket text my customers for me?</summary>
-          <p>Not on its own number yet. Today, every Text button writes the message and opens it in your phone&rsquo;s texting app, so it comes from your number and you press send. A business number inside CrewDocket is in the works.</p>
-        </details>
-        <details>
-          <summary>Can customers pay by card?</summary>
-          <p>Not yet. Invoices show your e-transfer address and cash or cheque details, and you mark them paid when the money lands. Card payments are in the works.</p>
-        </details>
-        <details>
-          <summary>Can I bring my existing clients?</summary>
-          <p>Yes. Export a spreadsheet (CSV) from whatever you use now &mdash; Jobber, Housecall Pro, QuickBooks, Google Contacts or your own sheet &mdash; and import it. Columns are matched by their names and duplicates are caught. <a href="/moving-from-jobber">How the move works</a>.</p>
-        </details>
-        <details>
-          <summary>How does my crew get in?</summary>
-          <p>You send each person an invite link. They make their own sign-in on their phone and see their jobs and their pay. Remove someone and they can&rsquo;t sign back in.</p>
-        </details>
-        <details>
-          <summary>Is there an app to download?</summary>
-          <p>No app store needed. It runs in the browser on any phone or computer. On a phone, <a href="/help/home-screen">add it to your home screen</a> and it opens full-screen and can send you alerts.</p>
-        </details>
-        <details>
-          <summary>What does it cost?</summary>
-          <p>Nothing right now, and you aren&rsquo;t asked for a card. Paid plans aren&rsquo;t set yet; the price will be posted here before it applies, and nothing is charged without a price you&rsquo;ve agreed to.</p>
-        </details>
-        <details>
-          <summary>Can I get my data back out?</summary>
-          <p>Yes. Settings has a button that downloads a copy of your whole business to your computer, any time. It&rsquo;s your data.</p>
-        </details>
+        <details><summary>Is it for a crew my size?</summary><p>It&rsquo;s built for owner-run crews that work outside: one person on their own up to a few trucks. Window cleaning, pressure washing, gutters, lawns and landscaping, snow, holiday lights, painting, pools and property maintenance are set up out of the box.</p></details>
+        <details><summary>Do I have to retype my customers?</summary><p>No. Export a spreadsheet from Jobber, Housecall Pro, QuickBooks, Google Contacts or your own sheet and import it. Columns are matched by name and duplicates are caught. <a href="/moving-from-jobber">How the move works</a>.</p></details>
+        <details><summary>Do my customers need an app?</summary><p>No. Quotes and invoices go as a link by text or email and open as a page with your business name on it.</p></details>
+        <details><summary>How does my crew get in?</summary><p>Send each person an invite link. They make their own sign-in and see their jobs and their pay. Remove someone and they can&rsquo;t sign back in.</p></details>
+        <details><summary>Is there an app to download?</summary><p>No app store needed. It runs on any phone or computer, and on a phone you can add it to your home screen so it opens full-screen and sends alerts.</p></details>
+        <details><summary>Can I get my data back out?</summary><p>Yes. One button in Settings downloads your whole business to your computer, any time.</p></details>
       </div>
     </div>
   </section>
 
-  <!-- ─── Close ────────────────────────────────────────────────────────── -->
+  <!-- ─── Final ────────────────────────────────────────────────────────── -->
   <section class="final" aria-labelledby="final-h">
     <div class="reveal">
       <h2 class="h2 lit" id="final-h">Run tomorrow from your phone.</h2>
       <p class="sub">Your trade, your business name, an email and a password. That&rsquo;s the whole sign-up.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="https://app.crewdocket.com/#/signup?ref=site-final">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-glass" href="https://app.crewdocket.com/">Sign in</a>
+        <a class="btn btn-glass" href="https://crewdocket-demo.web.app/">Try a sample business</a>
       </div>
     </div>
   </section>
