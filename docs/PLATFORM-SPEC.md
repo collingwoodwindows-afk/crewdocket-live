@@ -331,3 +331,44 @@ Rated by **impact if it happens** (🔴 business-ending · 🟠 serious · 🟡 
 6. L1 US hard rules (or simply **Canada-only at launch**)
 7. B2 deploy from GitHub only
 8. Legal pages (§6) with the AUP and operator name
+
+---
+
+## 13. Research pass 2: verified facts and corrections (2026-11-07)
+
+### 13.1 Correction: Canada probably needs registration too
+- Twilio's international SMS guide lists **"long code or 10DLC | US, Canada | Country registration: Yes | ~1 week"**. Twilio's Canada guidelines page says "N/A". Twilio's own pages contradict each other, and one third-party source says Canadian numbers bought after 2025-03-26 need registration.
+- **Design change: assume every business needs a registered brand + campaign, Canada included.** Build the registration engine (§3.6) in phase 3, not phase 6, and treat "Canadian numbers work unregistered" as a bonus if Twilio confirms it.
+- **So the Direct → ISV switch is needed before the first customer, not just the first US customer.** Move owner task 4 to the top.
+- Sole-proprietor brands are allowed for **US and Canada** senders without a business number. That covers the 1-person crews.
+
+### 13.2 Number type options, compared
+| | Local 10DLC | Toll-free (8xx) | Hosted SMS on their existing landline/VoIP |
+|---|---|---|---|
+| Feels local / trusted | ✅ best | ⚠️ looks like a call centre | ✅ it's their real number |
+| Registration | Brand + campaign (~1 week, fees) | Toll-free verification per number (no monthly campaign fee) | Brand + campaign + signed LOA + verification call |
+| Calls | Forward to cell | Forward to cell | Unchanged: stays with their phone company |
+| Mobile numbers | n/a | n/a | ❌ not possible for cell numbers |
+| Twilio status | GA | GA | API still **Developer Preview** |
+| Use in CrewDocket | **Default** | Fallback if 10DLC is slow or rejected | "Bring your landline" option, flagged as beta |
+
+### 13.3 Stripe Connect liability (confirms M1)
+- **Express accounts: the platform (CrewDocket) covers connected accounts' negative balances.** Standard accounts cover their own. Canada supports auto-debit to recover a negative balance from the business's bank (Express: any amount; Standard: over $10).
+- New in 2026 (preview API): Express accounts can be set so **Stripe absorbs** negative balances (`losses[payments]=stripe`, with Stripe-owned pricing).
+- **The live code uses Express accounts (`functions/lib/stripe.js`), so as written CrewDocket would carry the losses.** Recommendation:, switch new accounts to **Express with Stripe-owned loss liability** once that's GA. Until then, use **Standard** accounts. Never launch payments with the platform carrying losses.
+
+### 13.4 CASL (confirms §10, with one tightening)
+- The **quote/estimate exemption (s.6(6)) only covers a message whose *sole* purpose is the requested quote**, and the sender-ID and unsubscribe *form* requirements still apply.
+- **Design tightening:** every CrewDocket text, main line included, carries the business identity, and the first text in a thread includes "Reply STOP to opt out". No marketing content in transactional texts. The composer warns if an "on our way" text also contains an offer.
+- Implied-consent windows (2 years after purchase, 6 months after inquiry) are from CASL s.10; **have a lawyer confirm once before launch.**
+
+### 13.5 Revised top priorities (replaces §12.6 order)
+1. **ISV switch** (support ticket) + **Twilio keys** + **auto-recharge**: unblocks everything
+2. **Registration engine** (brand + campaign per business, Canada and US) with toll-free fallback
+3. Abuse controls (T1) + balance alerts (T5)
+4. Stripe Connect account type decision (13.3)
+5. Daily backups + restore drill; cross-tenant rules test
+6. Legal pages + SMS policy + AUP
+7. Deploy from GitHub only
+
+Sources: [Twilio international SMS guide](https://www.twilio.com/docs/messaging/guides/sending-international-sms-guide) · [Twilio Canada SMS guidelines](https://www.twilio.com/en-us/guidelines/ca/sms) · [Twilio 10DLC](https://www.twilio.com/en-us/phone-numbers/a2p-10dlc) · [Twilio Hosted Numbers](https://www.twilio.com/docs/phone-numbers/hosted-numbers/quickstart) · [Stripe Connect account balances](https://docs.stripe.com/connect/account-balances) · [Stripe auto-debit FAQ](https://support.stripe.com/questions/auto-debit-faq) · [Stripe 2026 Express loss liability changelog](https://docs.stripe.com/changelog/dahlia/2026-06-24/express-connected-accounts-v2-stripe-owned-pricing-negative-balance-liability) · [CASL checklist (Mondaq)](https://mondaq.co.uk/advicecentre/content/1368/checklist-for-compliance-with-the-commercial-electronic-message-requirements-in-canadas-anti-spam-law)
