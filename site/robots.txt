@@ -1,0 +1,8 @@
+# crewdocket.com
+User-agent: *
+Allow: /
+
+# The social card's render source; not a page (hosting doesn't serve it either).
+Disallow: /og-card.source.html
+
+Sitemap: https://crewdocket.com/sitemap.xml

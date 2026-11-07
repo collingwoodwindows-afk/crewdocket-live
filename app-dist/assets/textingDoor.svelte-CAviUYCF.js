@@ -1,0 +1,1 @@
+import{Q as o}from"./svelte-CkWROPT8.js";import{c as r}from"./firestore-CM1QLUvP.js";const t=o({known:!1,open:!1,requested:!1});let n=!1;function u(){n||(n=!0,r("textingNumbersAvailable",{probe:!0}).then(e=>{t.open=e?.open===!0,t.requested=e?.requested===!0}).catch(e=>{t.open=!/not-open|not-configured/.test(String(e?.message||""))}).finally(()=>{t.known=!0}))}export{u as c,t};

@@ -1,0 +1,80 @@
+{
+  "id": "/",
+  "name": "CrewDocket",
+  "short_name": "CrewDocket",
+  "description": "Jobs, scheduling, invoicing and crew texting for outdoor service crews",
+  "lang": "en-CA",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["business", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Today's jobs",
+      "short_name": "Jobs",
+      "description": "Open the job board",
+      "url": "/#/jobs"
+    },
+    {
+      "name": "Calendar",
+      "short_name": "Calendar",
+      "description": "Open the schedule",
+      "url": "/#/calendar"
+    },
+    {
+      "name": "Messages",
+      "short_name": "Comms",
+      "description": "Open the comms command post",
+      "url": "/#/comms"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/badge-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "monochrome"
+    },
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

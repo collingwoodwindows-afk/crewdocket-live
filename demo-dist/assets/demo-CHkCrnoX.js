@@ -1,0 +1,1 @@
+const r=!0,o=["book","starter","empty","demo"],a=(o.includes("demo"),"demo"),e={uid:"demo-owner",email:"jordan@example.com",displayName:"Jordan",org:"demo",role:"owner",key:"jordan",claims:{org:"demo",role:"owner",key:"jordan"}},d=e;export{r as D,a as S,d as a};
