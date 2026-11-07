@@ -158,3 +158,4 @@
   .hero-shot .device { right: 4%; bottom: -8%; top: auto; width: 38%; }
   .hero-shot .notif { left: 4%; top: 4%; width: min(80%, 300px); }
 }
+@media (max-width: 560px) { .loop-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 10px; } .loop-shots img { max-height: 300px; } .loop-shots .panel.tight { padding: 10px 8px 8px; } .loop-shots figcaption { font-size: 12px; } }
