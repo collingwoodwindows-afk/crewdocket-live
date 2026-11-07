@@ -1,0 +1,184 @@
+# CrewDocket Platform Spec: texting, billing, compliance, data ownership
+
+Written 2026-11-07. Owner: Sam (Collingwood Window Cleaning Inc., operating as CrewDocket).
+Goal: run CrewDocket like a professional platform from customer #1 to customer #1,000 with no rework later.
+
+---
+
+## 0. Principles (the rules everything below follows)
+
+1. **One owner of record.** CrewDocket is operated by **Collingwood Window Cleaning Inc.** Every legal page, Twilio profile, Stripe account and invoice says so, until CrewDocket becomes its own company.
+2. **Every business is isolated.** Own Twilio subaccount, own number, own Stripe connected account, own data. One bad actor never touches another customer.
+3. **Nothing costs Sam money that the customer isn't paying for.** No number is bought, and no texting is enabled, without an active paid plan or a card on file.
+4. **Compliance is built in, not bolted on.** Consent, STOP/HELP, sender ID, US registration and audit trails are enforced by the backend, not left to users.
+5. **Your data is yours.** Export everything at any time, nightly backup to the customer's own Drive, port your number out, and a written promise covering shutdown.
+6. **GitHub is the single source of truth.** All deploys come from the repo. No more "the real code is on the other PC".
+
+---
+
+## 1. What already exists (live backend, verified 2026-11-07)
+
+| Area | Built | Notes |
+|---|---|---|
+| Twilio subaccount per business | ✅ | `texting-fns.js` creates on first claim, never stores sub tokens |
+| Pick + buy local number | ✅ | `textingNumbersAvailable`, `textingClaimNumber` |
+| Send / inbound / delivery status | ✅ | `twilioSend`, `twilioInbound`, `twilioStatus`, signature-checked |
+| STOP / START / UNSTOP | ✅ | append-only `consentEvents` ledger |
+| HELP keyword | ❌ | **Missing.** Carriers require a HELP auto-reply |
+| Smart encoding (curly quotes etc.) | ✅ | `SmartEncoded` on sends |
+| Daily cap + platform allow/suspend/cap | ✅ | `platformTexting`, default 300/day |
+| Usage counts per business | ✅ | `orgs/{org}/usage/{day|month}` |
+| Release number | ⚠️ | API exists (`releaseNumber`), nothing calls it on cancel/non-payment |
+| Customer card payments (Stripe Connect) | ✅ | 1% platform fee, built but not configured |
+| **CrewDocket's own subscription billing** | ❌ | Orgs have `status: 'trial'` + `trialEndsAt`, but nothing charges them |
+| Texting billing | ❌ | |
+| US A2P registration | ❌ | |
+| Data export / backups | ❌ | |
+| Firestore backups of the platform | ❌ | |
+| Ops alerts (Twilio balance, error spikes) | ❌ | `clientError`/`platformErrors` capture app errors only |
+
+**Blockers found:** Twilio keys in Secret Manager are malformed (401). Twilio Trust Hub profile is an approved **Business** profile (Bundle `BUd128…d0d0`) but likely classified **Direct**, not **ISV**. Website privacy/terms say nothing about SMS and don't name the operator.
+
+---
+
+## 2. Money: how CrewDocket gets paid
+
+### 2.1 Plans (Stripe Billing on the CrewDocket platform Stripe account)
+| Plan | Price (CAD, + HST) | Notes |
+|---|---|---|
+| Trial | Free, 14 days | Full app, **no texting number** (texting uses the phone's own app, as today) |
+| Crew | e.g. $49/mo flat, unlimited users | Annual option with 2 months free |
+| Founding member | One payment (e.g. $600–800), first 25–50 only | Hosted forever + updates. Texting still billed monthly at usage |
+| Texting add-on | $15/mo: local number + 500 segments; overage ~3¢/segment | Canada. US: +$49 one-time "US texting setup" and +$4/mo |
+
+Prices are placeholders: Sam decides. The structure is what matters.
+
+### 2.2 Implementation
+- `billing-fns.js` (new): `billingCheckout` (Stripe Checkout, subscription mode, Stripe Tax for HST), `billingPortal` (Stripe customer portal: update card, cancel, invoices), `billingWebhook` (subscription created/updated/deleted, invoice paid/failed).
+- `orgs/{org}.billing = { plan, status: trialing|active|past_due|canceled, customerId, subscriptionId, currentPeriodEnd, founding: bool }`. **Server-written only.**
+- **Texting usage:** nightly job reads `usage/{month}` segment counts, reports to a Stripe **Meter** (`texting_segments`). Base number fee is a subscription item.
+- **Dunning:** payment fails → `past_due` → 7-day grace (texting keeps working, banner shown) → texting **suspended** → 30 days → number **released** (with 2 warning emails). App data is never deleted for non-payment; account goes read-only.
+- **Cost reconciliation:** monthly job pulls Twilio usage **per subaccount** and writes `platform/margins/{month}`: what each business cost vs what it paid. Shown on the Platform screen.
+
+---
+
+## 3. Texting infrastructure
+
+### 3.1 Twilio account structure
+```
+Twilio parent account (CrewDocket, ISV)      holds NO numbers, only pays + registers
+├── Trust Hub: Primary Business Profile       Collingwood Window Cleaning Inc., ISV/Reseller
+├── Subaccount: <business A>                  number(s), messages, usage
+├── Subaccount: <business B>
+└── Subaccount: Collingwood Window Cleaning   CWC moves here as customer #1
+```
+- Parent auto-recharge ON. Alert when balance < 2 weeks of average spend.
+- Subaccount default limit 1,000. Request an increase at ~700.
+
+### 3.2 Number lifecycle (`textingAccounts/{org}.state`)
+`none → requested → provisioning → active ⇄ suspended → releasing → released`
+- **Claim gate:** plan active (or founding) **and** card on file **and** business name + address complete **and** (US) registration approved.
+- **Release:** on cancel or 30 days unpaid, after warnings. **Port-out** on request: we unlock the number so they can take it to any carrier (selling point: *your number is yours*).
+
+### 3.3 Sending guardrails (all server-side in `twilioSend`)
+1. Sender is a member of the org; org texting `active`.
+2. Recipient not opted out (consent ledger).
+3. **New-account ramp:** first 14 days capped at 50/day, then plan cap (300/day default).
+4. **Content checks:** block public link shorteners (bit.ly etc.); flag first texts containing links to unknown domains.
+5. **Sender ID:** if this is the first text to this number in 90 days, auto-prefix the business name (`"Collingwood Window Cleaning: …"`). Required by CASL and the carriers.
+6. **Quiet hours:** warn (not block) 9pm–8am recipient-local.
+7. **Covenant:** a human presses send. No bulk blasts without per-message review in v1.
+
+### 3.4 Keywords (inbound)
+| Keyword | Action | Auto-reply (required) |
+|---|---|---|
+| STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, ARRET | opt out, ledger event | "You're unsubscribed from <Business>. No more messages. Reply START to resubscribe." |
+| START, UNSTOP, YES | opt back in | "You're resubscribed to <Business>. Reply STOP to opt out." |
+| **HELP, INFO, AIDE** | **(to build)** | "<Business>: <phone/email>. Msg & data rates may apply. Reply STOP to opt out." |
+
+### 3.5 Canada vs US recipients
+- Detect recipient country by NANP area code (Canadian area-code list).
+- **Canadian business → Canadian phones:** allowed once active. Watch: Twilio's Canada page lists no long-code registration but says carriers filter A2P strictly; one third-party source claims numbers bought after 2025-03-26 need registration. **Verify in the console before launch.**
+- **Any business → US phones:** blocked until that business's A2P 10DLC brand + campaign is approved (or the message is refused with a clear reason).
+
+### 3.6 US A2P 10DLC (phase 2: build when the first US customer is real)
+- Parent profile must be **ISV** (support ticket; see owner tasks).
+- Per business: Secondary Customer Profile → Brand (Standard or Sole Proprietor) → Campaign (use case "Customer Care / Account Notifications", 2 sample messages, opt-in description) → Messaging Service with their number.
+- `usRegistration/{org}.state`: `draft → submitted → brand_approved → campaign_pending → approved | rejected(reason)`. A poller checks Twilio every 6h. Rejections email the owner with what to fix.
+- Fees passed through: one-time setup fee + monthly campaign fee.
+
+### 3.7 Calls and caller ID (later)
+SHAKEN/STIR + CNAM via Trust Hub so calls show the business name, not "Spam Likely".
+
+---
+
+## 4. Data ownership (the differentiator)
+
+- **Export everything:** `exportOrg` callable → zip in Storage (signed link, 24h): JSON of every collection, CSVs (clients, jobs, quotes, invoices, payments, messages), invoice/quote PDFs, photos. Owner only. Rate-limited 1/hour.
+- **Nightly backup to the customer's Google Drive:** OAuth with `drive.file` scope (only files we create). Off by default, one switch in Settings.
+- **Delete my account:** 30-day soft delete, then hard delete of org data; financial records kept only where law requires (7 years), stated in the privacy policy.
+- **Number port-out:** see 3.2.
+- **Shutdown promise (Terms):** if CrewDocket ever shuts down, 90 days' notice, full export, and the source code released so customers can self-host.
+
+---
+
+## 5. Operations: "no trouble later"
+
+- **Platform backups:** daily Firestore managed export to a GCS bucket in another region, 30-day retention, versioning ON. (Lesson from CWC: photos had no off-site copy.)
+- **Alerts** (email + push to Sam): Twilio balance low; texting error rate > 5%/hour; webhook signature failures; Stripe payment failures; a business hits 80% of its daily cap; STOP rate > 3% for a business (spam signal → auto-suspend for review).
+- **Audit log:** every platform action (allow/suspend/cap/release/refund) with who and when. Already partially exists in `platformTexting`.
+- **Environments:** `demo-crewdocket` emulator for tests (exists); prod `crewdocket`. Never test against prod.
+- **Deploy from GitHub only:** GitHub Action on `main` → run tests → `firebase deploy`. Removes the "two PCs, two versions" risk for good.
+- **Secrets:** Secret Manager only; rotate Twilio/Stripe keys yearly; never in the repo (`.gitignore` already covers `.env*`, `.secret.local`).
+
+---
+
+## 6. Legal + website changes (crewdocket.com, editable now)
+
+1. **Footer + Terms + Privacy:** "CrewDocket is operated by Collingwood Window Cleaning Inc." + address.
+2. **Terms, new sections:** Texting (customer is the sender; must have consent; CASL; we may suspend for abuse), Acceptable Use Policy, Billing (plans, HST, usage, dunning, refunds), Data ownership + shutdown promise, Number porting.
+3. **Privacy, new sections:** what SMS data we store (numbers, messages, consent events) and why; subprocessors (Google Cloud/Firebase, Twilio, Stripe, Anthropic) with countries; retention; export/deletion rights (PIPEDA).
+4. **New `/sms-policy` page:** opt-in, STOP/HELP, "Msg & data rates may apply", frequency, contact. Twilio and carriers look for this URL.
+5. **Pricing page:** real plans, founding-member offer, texting add-on, "no per-user fees", "your data is yours".
+6. **Data ownership page:** the export/backup/port-out/shutdown promise in plain words. This is the marketing headline.
+
+---
+
+## 7. App screen changes (need the Svelte source from the home PC)
+
+1. **Billing screen** (Settings): plan, next charge, texting usage this month, "Manage billing" (Stripe portal).
+2. **Trial banner / paywall:** days left, upgrade button; read-only mode when cancelled.
+3. **Texting setup wizard:** business details → plan check → pick number → (US) registration form + status tracker.
+4. **HELP/consent UX:** show opt-out status on each client; "first message will include your business name" hint.
+5. **Data & privacy screen:** Export everything, Drive backup switch, Delete account.
+6. **Platform screen (Sam):** margins per business, flags (cap hits, STOP rate, failed payments), number lifecycle actions, US registration queue.
+
+---
+
+## 8. Owner tasks (Sam only)
+
+| # | Task | When |
+|---|---|---|
+| 1 | Log into Twilio (recovery code is on the home PC) | When home |
+| 2 | Turn on auto-recharge | Same session |
+| 3 | Replace Twilio keys: `firebase functions:secrets:set TWILIO_MASTER_SID` / `TWILIO_MASTER_TOKEN` (paste yourself) | Same session |
+| 4 | Support ticket: Primary Business Profile Direct → ISV (text drafted in chat) | Same session |
+| 5 | Confirm in console whether Canadian long codes need registration | Same session |
+| 6 | Push home-PC CrewDocket source into `collingwoodwindows-afk/crewdocket-live` | When home |
+| 7 | Decide prices (plan, founding, texting) | Anytime |
+| 8 | Stripe: platform account for CrewDocket, enable Billing + Tax (HST) + Connect | Anytime |
+| 9 | Register "CrewDocket" business name for CWC Inc. (Ontario) + check HST setup with accountant | Anytime |
+
+---
+
+## 9. Build order
+
+| Phase | What | Needs |
+|---|---|---|
+| **1. Now** | Legal pages + SMS policy + operator name; HELP keyword; texting claim gate tied to billing; Firestore daily backups; ops alerts | Nothing (backend + site) |
+| **2. Billing** | `billing-fns.js`, plans, Stripe Tax, meter, dunning, release-on-cancel, margins job | Stripe (task 8), prices (task 7) |
+| **3. Texting live (Canada)** | Keys fixed, CWC moved to its own subaccount, end-to-end test on a test org, then open to customers | Tasks 1–5 |
+| **4. App screens** | Billing, trial banner, texting wizard, data screen, platform flags | Home-PC source (task 6) |
+| **5. Data ownership** | Export zip, Drive backup, delete account, port-out flow | Phase 4 for the screens; backend can go first |
+| **6. US** | A2P registration engine + form | ISV switch (task 4) + a real US customer |
+| **7. CI** | GitHub Action deploys from `main` | Phase 4 (full source in repo) |
