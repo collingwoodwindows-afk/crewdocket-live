@@ -29,28 +29,57 @@ const Window: React.FC<{ src: string; width: number; zoom?: [number, number]; or
   );
 };
 
-const Phone: React.FC<{ src: string; width: number; children?: React.ReactNode }> = ({ src, width, children }) => (
-  <div style={{ position: "relative", width, borderRadius: width * 0.155, padding: width * 0.028, background: "linear-gradient(145deg,#4a4a52,#141417 30%,#0d0d0f 60%,#3a3a42)", boxShadow: "0 0 0 1.5px #000, 0 90px 160px -60px #000, 0 40px 120px -40px rgba(59,130,246,.3)" }}>
-    <div style={{ position: "relative", borderRadius: width * 0.13, overflow: "hidden", background: "#09090b" }}>
-      <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
-      <div style={{ position: "absolute", top: width * 0.03, left: "50%", width: width * 0.3, height: width * 0.088, transform: "translateX(-50%)", borderRadius: 99, background: "#000" }} />
-      {children}
+// A phone with a real status bar: the island sits in the bar, never on the app.
+// Children are positioned over the screenshot (percentages are of the screenshot).
+const Phone: React.FC<{ src: string; width: number; children?: React.ReactNode }> = ({ src, width, children }) => {
+  const pad = width * 0.028, sb = width * 0.118;
+  return (
+    <div style={{ position: "relative", width, borderRadius: width * 0.155, padding: pad, background: "linear-gradient(145deg,#4a4a52,#141417 30%,#0d0d0f 60%,#3a3a42)", boxShadow: "0 0 0 1.5px #000, 0 90px 160px -60px #000, 0 40px 120px -40px rgba(59,130,246,.3)" }}>
+      <div style={{ position: "relative", borderRadius: width * 0.13, overflow: "hidden", background: "#09090b" }}>
+        <div style={{ position: "relative", height: sb, display: "flex", alignItems: "center", justifyContent: "space-between", padding: `0 ${width * 0.085}px`, color: "#fff", fontFamily: "-apple-system, 'SF Pro Text', Geist, sans-serif", fontWeight: 600, fontSize: width * 0.04 }}>
+          <span>9:41</span>
+          <div style={{ position: "absolute", top: width * 0.024, left: "50%", width: width * 0.3, height: width * 0.083, transform: "translateX(-50%)", borderRadius: 99, background: "#000" }} />
+          <svg viewBox="0 0 64 14" width={width * 0.15} height={width * 0.033} fill="#fff"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><path d="M28 5a10 10 0 0 1 13 0l-1.6 1.7a7.6 7.6 0 0 0-9.8 0zM31.2 8.4a5.4 5.4 0 0 1 6.6 0L34.5 12z"/><rect x="45" y="1" width="16" height="12" rx="3" fill="none" stroke="#fff" strokeWidth="1.4" opacity=".5"/><rect x="47" y="3" width="11" height="8" rx="1.6"/><rect x="62" y="5" width="1.6" height="4" rx=".8" opacity=".5"/></svg>
+        </div>
+        <div style={{ position: "relative" }}>
+          <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
+          {children}
+        </div>
+      </div>
     </div>
+  );
+};
+
+// A cut-out of the app that already has its own edge (quote accept, invoice): no extra frame.
+const Cutout: React.FC<{ src: string; width: number; fade?: boolean; children?: React.ReactNode }> = ({ src, width, fade, children }) => (
+  <div style={{ position: "relative", width, filter: "drop-shadow(0 50px 70px rgba(0,0,0,.75))" }}>
+    <Img src={staticFile(src)} style={{ width: "100%", display: "block", ...(fade ? { WebkitMaskImage: "linear-gradient(#000 88%, transparent)", maskImage: "linear-gradient(#000 88%, transparent)" } : {}) }} />
+    {children}
   </div>
 );
 
-const CardImg: React.FC<{ src: string; width: number; fade?: boolean }> = ({ src, width, fade }) => (
-  <div style={{ width, borderRadius: 24, overflow: "hidden", background: "#0c0c0f", boxShadow: "0 0 0 1.5px rgba(255,255,255,.14), 0 60px 120px -40px #000",
-    WebkitMaskImage: fade ? "linear-gradient(#000 85%, transparent)" : undefined }}>
+// A cut-out on a transparent background (crew pay, forecast): one panel, proper padding.
+const Panel: React.FC<{ src: string; width: number; pad?: number; minH?: number }> = ({ src, width, pad = 30, minH }) => (
+  <div style={{ width, minHeight: minH, padding: pad, borderRadius: 30, background: "#111114", boxShadow: "0 0 0 1.5px rgba(255,255,255,.12), 0 60px 120px -40px #000, 0 40px 120px -50px rgba(59,130,246,.35)" }}>
     <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
   </div>
 );
+
+// A crop of the 2880-wide dashboard: the money and the week, at a size you can read on a phone.
+const DashCrop: React.FC<{ width: number }> = ({ width }) => {
+  const x = 540, y = 170, w = 1514, h = 920, s = width / w;
+  return (
+    <div style={{ width, height: h * s, borderRadius: 26, overflow: "hidden", background: "#09090b", boxShadow: "0 0 0 1.5px rgba(255,255,255,.12), 0 60px 120px -40px #000, 0 40px 120px -50px rgba(59,130,246,.35)" }}>
+      <Img src={staticFile("dashboard.webp")} style={{ width: 2880 * s, maxWidth: "none", display: "block", marginLeft: -x * s, marginTop: -y * s }} />
+    </div>
+  );
+};
 
 // A phone alert, drawn like the site's.
 const Alert: React.FC<{ title: string; text: string; width: number }> = ({ title, text, width }) => {
   const s = width / 520;
   return (
-    <div style={{ width, display: "flex", gap: 18 * s, padding: `${20 * s}px ${22 * s}px`, borderRadius: 30 * s, background: "rgba(38,38,46,.96)", boxShadow: "0 0 0 1.5px rgba(255,255,255,.14), 0 40px 90px -30px #000", fontFamily: "Geist, sans-serif", color: INK }}>
+    <div style={{ width, display: "flex", gap: 18 * s, padding: `${20 * s}px ${22 * s}px`, borderRadius: 30 * s, background: "#26262e", boxShadow: "0 0 0 1.5px rgba(255,255,255,.14), 0 40px 90px -30px #000", fontFamily: "Geist, sans-serif", color: INK }}>
       <div style={{ flex: "none", width: 60 * s, height: 60 * s, borderRadius: 15 * s, background: "#0b0b0e", display: "grid", placeItems: "center", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.1)" }}><Mark size={40 * s} /></div>
       <div style={{ flex: 1 }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20 * s, color: INK2 }}><span>CrewDocket</span><span>now</span></div>
@@ -64,7 +93,7 @@ const Alert: React.FC<{ title: string; text: string; width: number }> = ({ title
 const Tap: React.FC<{ at: number; x: number | string; y: number | string }> = ({ at, x, y }) => {
   const f = useCurrentFrame() - at;
   if (f < 0 || f > 22) return null;
-  return <div style={{ position: "absolute", left: x, top: y, width: 70, height: 70, marginLeft: -35, marginTop: -35, borderRadius: 99, background: "#fff",
+  return <div style={{ position: "absolute", left: x, top: y, width: 76, height: 76, marginLeft: -38, marginTop: -38, zIndex: 5, borderRadius: 99, background: "#fff",
     opacity: interpolate(f, [0, 4, 12, 22], [0, 0.55, 0.4, 0]), transform: `scale(${interpolate(f, [0, 6, 22], [0.6, 1, 1.5])})` }} />;
 };
 
@@ -77,73 +106,82 @@ const In: React.FC<{ delay?: number; from?: "up" | "left" | "right"; dist?: numb
   return <div style={{ position: "absolute", opacity: o, transform: t, ...style }}>{children}</div>;
 };
 
+// A viewport that scrolls a tall phone up, like a camera following the conversation.
+const Follow: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const f = useCurrentFrame();
+  const y = interpolate(f, [34, 84], [0, -470], { ...clamp, easing: (t) => 1 - Math.pow(1 - t, 3) });
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", WebkitMaskImage: "linear-gradient(transparent, #000 60px)", maskImage: "linear-gradient(transparent, #000 60px)" }}>
+      <div style={{ position: "absolute", left: 160, top: 20, transform: `translateY(${y}px)` }}>{children}</div>
+    </div>
+  );
+};
+
 // ─── Beats ─────────────────────────────────────────────────────────────────
 type Beat = { kicker: string; head: [string, string]; wide: React.ReactNode; tall: React.ReactNode };
 const beats: Beat[] = [
   {
     kicker: "Your day", head: ["The whole office,", "on one screen."],
     wide: <>
-      <In from="right" dist={200} style={{ left: 820, top: 150 }}><Window src="dashboard.webp" width={1340} zoom={[1, 1.05]} origin="25% 25%" /></In>
-      <In delay={26} style={{ left: 760, top: 840 }}><Alert width={520} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
+      <In from="right" dist={200} style={{ left: 820, top: 150 }}><Window src="dashboard.webp" width={1340} zoom={[1, 1.05]} origin="0% 25%" /></In>
+      <In delay={26} style={{ left: 700, top: 1010 }}><Alert width={520} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
     </>,
     tall: <>
-      <In style={{ left: 60, top: 470 }}><div style={{ width: 960, height: 600, borderRadius: 26, overflow: "hidden", boxShadow: "0 0 0 1.5px rgba(255,255,255,.13), 0 60px 120px -40px #000" }}><Img src={staticFile("dashboard.webp")} style={{ width: 2200, marginLeft: -372, marginTop: -150 }} /></div></In>
-      <In delay={26} style={{ left: 110, top: 1010 }}><Alert width={860} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
+      <In style={{ left: 60, top: 410 }}><DashCrop width={960} /></In>
+      <In delay={26} style={{ left: 110, top: 1040 }}><Alert width={860} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
     </>,
   },
   {
     kicker: "Quotes", head: ["They say yes", "from the couch."],
     wide: <>
-      <In from="up" style={{ left: 1290, top: 110 }}><Phone src="quote-phone.webp" width={470}><Tap at={52} x="50%" y="95.5%" /></Phone></In>
-      <In delay={60} from="left" dist={160} style={{ left: 790, top: 330 }}><CardImg src="accept.webp" width={470} fade /></In>
+      <In from="up" style={{ left: 1300, top: 90 }}><Phone src="quote-phone.webp" width={460} /></In>
+      <In delay={40} from="left" dist={160} style={{ left: 790, top: 250 }}><Cutout src="accept.webp" width={460}><Tap at={70} x="50%" y="34.4%" /></Cutout></In>
     </>,
     tall: <>
-      <In style={{ left: 300, top: 430 }}><Phone src="quote-phone.webp" width={480}><Tap at={52} x="50%" y="95.5%" /></Phone></In>
-      <In delay={60} from="left" dist={160} style={{ left: 70, top: 760 }}><CardImg src="accept.webp" width={430} fade /></In>
+      <In style={{ left: 200, top: 396 }}><Phone src="quote-phone.webp" width={680} /></In>
+      <In delay={40} style={{ left: 190, top: 836 }}><Cutout src="accept.webp" width={700}><Tap at={70} x="50%" y="34.4%" /></Cutout></In>
     </>,
   },
   {
     kicker: "Schedule", head: ["Rain Thursday?", "Move the day."],
     wide: <>
-      <In from="right" dist={200} style={{ left: 820, top: 150 }}><Window src="calendar.webp" width={1340} zoom={[1, 1.05]} origin="60% 40%" /></In>
-      <In delay={28} style={{ left: 740, top: 880 }}><CardImg src="forecast.webp" width={900} /></In>
+      <In from="right" dist={200} style={{ left: 820, top: 130 }}><Window src="calendar.webp" width={1340} zoom={[1, 1.05]} origin="0% 35%" /></In>
+      <In delay={28} style={{ left: 720, top: 905 }}><Panel src="forecast.webp" width={860} pad={24} /></In>
     </>,
     tall: <>
-      <In style={{ left: 300, top: 430 }}><Phone src="calendar-phone.webp" width={480} /></In>
-      <In delay={28} style={{ left: 40, top: 1050 }}><CardImg src="forecast.webp" width={1000} /></In>
+      <In style={{ left: 200, top: 396 }}><Phone src="calendar-phone.webp" width={680} /></In>
+      <In delay={28} style={{ left: 40, top: 982 }}><Panel src="forecast.webp" width={1000} pad={26} minH={420} /></In>
     </>,
   },
   {
     kicker: "Get paid", head: ["Tap Done.", "It’s invoiced."],
     wide: <>
-      <In from="up" style={{ left: 1020, top: 150 }}><CardImg src="paid-top.webp" width={720} /></In>
-      <In delay={34} from="right" style={{ left: 1260, top: 860 }}><Alert width={540} title="E-transfer received" text="Invoice #1011 · $395.50 · Paid in full" /></In>
+      <In from="up" style={{ left: 1060, top: 110 }}><Cutout src="paid-top.webp" width={700} fade /></In>
+      <In delay={34} from="left" style={{ left: 880, top: 930 }}><Alert width={540} title="E-transfer received" text="Invoice #1011 · $395.50 · Paid in full" /></In>
     </>,
     tall: <>
-      <In style={{ left: 120, top: 440 }}><CardImg src="paid-top.webp" width={840} /></In>
-      <In delay={34} style={{ left: 110, top: 1100 }}><Alert width={860} title="E-transfer received" text="Invoice #1011 · $395.50 · Paid in full" /></In>
+      <In style={{ left: 210, top: 395 }}><Cutout src="paid-top.webp" width={660} fade /></In>
+      <In delay={34} style={{ left: 160, top: 1150 }}><Alert width={760} title="E-transfer received" text="Invoice #1011 · $395.50 · Paid in full" /></In>
     </>,
   },
   {
     kicker: "Your crew", head: ["Their pay adds", "itself up."],
     wide: <>
-      <In from="up" style={{ left: 900, top: 230 }}><div style={{ padding: 24, background: "#0c0c0f", borderRadius: 36, boxShadow: "0 0 0 1.5px rgba(255,255,255,.13), 0 80px 160px -50px #000, 0 40px 120px -40px rgba(59,130,246,.35)" }}><CardImg src="crewpay.webp" width={860} /></div></In>
-      <In delay={34} from="right" style={{ left: 1240, top: 860 }}><Alert width={540} title="Marcus marked a job done" text="Eavestrough cleaning · Rosalie Mbeki" /></In>
+      <In from="up" style={{ left: 900, top: 230 }}><Panel src="crewpay.webp" width={920} pad={34} /></In>
+      <In delay={34} from="right" style={{ left: 1240, top: 880 }}><Alert width={540} title="Marcus marked a job done" text="Eavestrough cleaning · Rosalie Mbeki" /></In>
     </>,
     tall: <>
-      <In style={{ left: 60, top: 470 }}><div style={{ padding: 20, background: "#0c0c0f", borderRadius: 34, boxShadow: "0 0 0 1.5px rgba(255,255,255,.13), 0 60px 120px -40px #000, 0 40px 120px -40px rgba(59,130,246,.35)" }}><CardImg src="crewpay.webp" width={920} /></div></In>
-      <In delay={34} style={{ left: 110, top: 1060 }}><Alert width={860} title="Marcus marked a job done" text="Eavestrough cleaning · Rosalie Mbeki" /></In>
+      <In style={{ left: 60, top: 410 }}><Panel src="crewpay.webp" width={960} pad={34} /></In>
+      <In delay={34} style={{ left: 110, top: 1050 }}><Alert width={860} title="Marcus marked a job done" text="Eavestrough cleaning · Rosalie Mbeki" /></In>
     </>,
   },
   {
     kicker: "Business texting · early access", head: ["Your cell", "stays yours."],
     wide: <>
-      <In from="up" style={{ left: 1240, top: 110 }}><Phone src="thread-phone.webp" width={470} /></In>
-      <In delay={34} from="left" dist={160} style={{ left: 790, top: 700 }}><Alert width={500} title="Wendy Latimer" text="“Can you do Thursday at 9?”" /></In>
+      <In from="up" style={{ left: 1180, top: 56 }}><Phone src="thread-phone.webp" width={540}><Tap at={70} x="33%" y="78.8%" /></Phone></In>
     </>,
     tall: <>
-      <In style={{ left: 300, top: 430 }}><Phone src="thread-phone.webp" width={480} /></In>
-      <In delay={34} style={{ left: 110, top: 1080 }}><Alert width={860} title="Wendy Latimer" text="“Can you do Thursday at 9?”" /></In>
+      <In style={{ left: 0, top: 380, width: 1080, height: 970 }}><Follow><Phone src="thread-phone.webp" width={760}><Tap at={92} x="33%" y="78.8%" /></Phone></Follow></In>
     </>,
   },
 ];

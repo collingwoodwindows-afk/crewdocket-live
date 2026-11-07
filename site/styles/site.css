@@ -744,7 +744,7 @@ table.rates td:first-child { color: var(--ink); font-weight: 500; }
 @media (max-width: 700px) {
   .film { margin-top: 44px; }
   .film-frame { aspect-ratio: 4 / 5; border-radius: 20px; }
-  .film-toggle { right: 12px; bottom: 12px; width: 36px; height: 36px; }
+  .film-toggle { right: 12px; top: 12px; bottom: auto; width: 36px; height: 36px; }
   /* On a phone the chapters are a story-style segment bar; the names stay for screen readers. */
   .film-chapters { margin-top: 14px; gap: 6px; }
   .film-chapters button { padding: 10px 0; }
