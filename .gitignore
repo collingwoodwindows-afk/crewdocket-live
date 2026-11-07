@@ -6,3 +6,7 @@ node_modules/
 .DS_Store
 .claude/
 previews/
+marketing/_frames/
+marketing/video/node_modules/
+marketing/video/out/
+.firebase/
