@@ -48,3 +48,16 @@
   replay.addEventListener('click', reset);
   reset();
 })();
+
+// Hero: the "Quote accepted" alert drops in when the customer taps Accept in the
+// phone's video (5.3s), and clears as the loop returns to the quote. Only while the
+// video is actually playing; otherwise the alert simply stays on screen.
+(function () {
+  var v = document.querySelector('.sh-video'), n = document.querySelector('.sh-notif');
+  if (!v || !n) return;
+  var stage = n.parentNode;
+  function tick() { n.classList.toggle('on', v.currentTime > 5.45 && v.currentTime < 11.45); }
+  v.addEventListener('playing', function () { stage.classList.add('is-live'); tick(); });
+  v.addEventListener('timeupdate', tick);
+  v.addEventListener('pause', function () { stage.classList.remove('is-live'); });
+})();

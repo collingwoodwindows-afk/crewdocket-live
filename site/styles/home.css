@@ -17,7 +17,7 @@
 .sh-pay { left: 1%; top: 300px; width: 320px; padding: 14px 12px 8px; transform: rotate(-3deg); }
 .sh-paid { right: 1%; top: 120px; width: 290px; transform: rotate(2.5deg);
   -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
-.sh-notif { position: absolute; z-index: 3; left: 3%; top: 70px; width: 340px; }
+.sh-notif { position: absolute; z-index: 3; left: calc(50% + 96px); top: 170px; width: 340px; }
 @media (prefers-reduced-motion: no-preference) {
   .sh-card, .sh-notif { animation: sh-float 9s ease-in-out infinite alternate; }
   .sh-paid { animation-delay: -4s; }
@@ -28,7 +28,7 @@
   .stage-hero { height: 600px; margin-top: 56px; }
   .sh-card { display: none; }
   .sh-phone { width: 280px; top: 56px; }
-  .sh-notif { left: 50%; top: 0; width: min(340px, calc(100% - 16px)); transform: translateX(-50%); }
+  .sh-notif { left: 50%; right: auto; top: 0; width: min(340px, calc(100% - 16px)); transform: translateX(-50%); }
   @media (prefers-reduced-motion: no-preference) { .sh-notif { animation: none; } }
 }
 @media (max-width: 560px) { .stage-hero { height: 540px; } .sh-phone { width: 250px; } }
@@ -174,3 +174,13 @@
 .tryit [hidden] { display: none !important; }
 .tryit-phone::before { inset: 6% 0; }
 .tryit { overflow-x: clip; overflow-y: visible; }
+
+/* Crew chapter: link out to the free calculator. */
+.feature-tool { margin-top: 22px; font-size: 15px; color: var(--ink-3); }
+.feature-tool a { color: var(--sky); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(125,170,255,.35); }
+.feature-tool a:hover { text-decoration-color: currentColor; }
+/* Hero: the phone's screen plays the quote → paid → pay loop. */
+.device video { display: block; width: 100%; height: auto; aspect-ratio: 390 / 763; object-fit: cover; background: #09090b; }
+.stage-hero.is-live .sh-notif { opacity: 0; translate: 0 -16px; scale: .97; transition: opacity .35s ease, translate .55s cubic-bezier(.2,.9,.25,1.15), scale .55s cubic-bezier(.2,.9,.25,1.15); }
+.stage-hero.is-live .sh-notif.on { opacity: 1; translate: 0 0; scale: 1; }
+.stage-hero .sh-notif { background: rgba(38, 38, 46, 0.94); }

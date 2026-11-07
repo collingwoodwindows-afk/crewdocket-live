@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Composition, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { PersonalComposition } from "./Personal";
+import { HeroComposition } from "./Hero";
 import { BG, INK, INK2, SKY, Card, EndCard, Phone, Rise, Scene, SlideUp, useGeist } from "./Composition";
 
 const FPS = 30;
@@ -84,6 +85,7 @@ export const MoreCompositions: React.FC = () => (
     <Composition id="ShortOweMyGuy" component={ShortOweMyGuy} durationInFrames={10.5 * FPS} fps={FPS} width={1080} height={1920} />
     <Composition id="ShortRainDay" component={ShortRainDay} durationInFrames={10.5 * FPS} fps={FPS} width={1080} height={1920} />
     <PersonalComposition />
+    <HeroComposition />
     <Composition id="ShortCellStaysYours" component={ShortCellStaysYours} durationInFrames={10.5 * FPS} fps={FPS} width={1080} height={1920} />
   </>
 );

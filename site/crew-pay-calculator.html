@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crew pay calculator — settle up with your crew, cash collected included | CrewDocket</title>
+  <meta name="description" content="Work out what you owe each crew member: a share of the job, hourly or a day rate, plus gas and extras, minus the cash they collected from customers and what you’ve already paid. Free, for owner-run crews.">
+  <link rel="canonical" href="https://crewdocket.com/crew-pay-calculator">
+  <meta name="theme-color" content="#050506">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CrewDocket">
+  <meta property="og:url" content="https://crewdocket.com/crew-pay-calculator">
+  <meta property="og:title" content="Crew pay calculator | CrewDocket">
+  <meta property="og:description" content="Settle up with your crew in a minute: share of the job, hourly or day rate, minus the cash they collected.">
+  <meta property="og:image" content="https://crewdocket.com/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles/site.css?v=a71c8656b1">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What’s the difference between markup and margin?","acceptedAnswer":{"@type":"Answer","text":"Markup is added on top of what the job costs you; margin is the share of the price that’s profit. A 25% margin means a quarter of what the customer pays is profit — which takes a 33% markup on cost. The calculator works in margin."}},{"@type":"Question","name":"What goes in overhead?","acceptedAnswer":{"@type":"Answer","text":"What it costs to run the business that no single job pays for: insurance, the truck, fuel, gear, phones, software. Add up a year of it, divide by a year of billing, and that’s your percentage."}},{"@type":"Question","name":"Should travel time count?","acceptedAnswer":{"@type":"Answer","text":"Yes. The crew is paid for the drive, so the job has to pay for it."}},{"@type":"Question","name":"How does CrewDocket help with pricing?","acceptedAnswer":{"@type":"Answer","text":"Your price book holds your rates, so every quote starts priced. Profit shows what each job actually kept after crew pay and expenses — so you can see which prices are working."}}]}</script>
+  <script src="/js/site.js?v=e83db5651a" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="CrewDocket home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M5 7h22M5 16h14" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M5 25h8.5l3 3 9.5-9.5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CrewDocket</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/#how">How it works</a>
+      <a href="/#more">Features</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#questions">Questions</a>
+    </nav>
+    <div class="head-cta">
+      <a class="signin" href="https://app.crewdocket.com/">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="https://app.crewdocket.com/#/signup?ref=site-tool-crewpay">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero trade-hero help-hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <span class="eyebrow"><b>Free tool</b><span class="long">For owner-run crews</span></span>
+      <h1 id="hero-h" class="lit">Crew pay calculator</h1>
+      <p class="lede">What do you owe your guy? Put in how you pay them, the cash they collected from customers and what you&rsquo;ve already paid. Settle up in a minute, not an evening.</p>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-label="Calculator">
+    <div class="wrap calc-wrap">
+      <form class="glass calc" id="crew-calc" novalidate>
+        <p class="calc-note">Example numbers &mdash; put in yours.</p>
+        <fieldset class="calc-mode">
+          <legend>How you pay them</legend>
+          <label><input type="radio" name="cc-mode" value="share" checked> Share of the job</label>
+          <label><input type="radio" name="cc-mode" value="hourly"> By the hour</label>
+          <label><input type="radio" name="cc-mode" value="day"> Day rate</label>
+        </fieldset>
+        <div class="calc-grid">
+          <div class="calc-field" data-mode="share">
+            <label for="cc-jobs">Jobs they did, before tax ($)</label>
+            <input id="cc-jobs" type="text" inputmode="decimal" autocomplete="off" value="2400">
+          </div>
+          <div class="calc-field" data-mode="share">
+            <label for="cc-share">Their share (%)</label>
+            <input id="cc-share" type="text" inputmode="decimal" autocomplete="off" value="30">
+          </div>
+          <div class="calc-field" data-mode="hourly" hidden>
+            <label for="cc-hours">Hours worked</label>
+            <input id="cc-hours" type="text" inputmode="decimal" autocomplete="off" value="40">
+          </div>
+          <div class="calc-field" data-mode="hourly" hidden>
+            <label for="cc-rate">Pay an hour ($)</label>
+            <input id="cc-rate" type="text" inputmode="decimal" autocomplete="off" value="25">
+          </div>
+          <div class="calc-field" data-mode="day" hidden>
+            <label for="cc-days">Days worked</label>
+            <input id="cc-days" type="text" inputmode="decimal" autocomplete="off" value="5">
+          </div>
+          <div class="calc-field" data-mode="day" hidden>
+            <label for="cc-dayrate">Day rate ($)</label>
+            <input id="cc-dayrate" type="text" inputmode="decimal" autocomplete="off" value="230">
+          </div>
+          <div class="calc-field">
+            <label for="cc-extras">Gas, bonuses, extras ($)</label>
+            <input id="cc-extras" type="text" inputmode="decimal" autocomplete="off" value="75">
+          </div>
+          <div class="calc-field">
+            <label for="cc-paidfor">What they paid for you ($)</label>
+            <input id="cc-paidfor" type="text" inputmode="decimal" autocomplete="off" value="0">
+            <span class="calc-hint">e.g. they paid a helper or bought supplies</span>
+          </div>
+          <div class="calc-field">
+            <label for="cc-cash">Cash they collected from customers ($)</label>
+            <input id="cc-cash" type="text" inputmode="decimal" autocomplete="off" value="450">
+            <span class="calc-hint">they kept it, so it comes off</span>
+          </div>
+          <div class="calc-field">
+            <label for="cc-paid">What you&rsquo;ve already paid them ($)</label>
+            <input id="cc-paid" type="text" inputmode="decimal" autocomplete="off" value="0">
+          </div>
+        </div>
+        <output class="calc-out" id="cc-out" aria-live="polite"></output>
+      </form>
+      <div class="calc-side">
+        <h2 class="h3">Or never work it out again</h2>
+        <p class="sub">In CrewDocket each person&rsquo;s pay adds itself up as jobs are marked done, the cash they collected comes off automatically, and they see their own number on their phone. Payday stops being an argument.</p>
+        <div class="hero-cta left">
+          <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-tool-crewpay">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-glass" href="/#crew">See crew pay</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight-top" aria-labelledby="faq-h">
+    <div class="wrap qa">
+      <div class="qa-side">
+        <span class="kicker">Questions</span>
+        <h2 class="h2 lit" id="faq-h">Paying your crew, briefly.</h2>
+        <p class="sub">Pricing a job instead? Try the <a href="/job-price-calculator">job price calculator</a>.</p>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Share of the job, hourly or a day rate?</summary>
+          <p>A share (often 25&ndash;35% of the job before tax) rewards speed and keeps pay tied to what came in. Hourly is simpler for new or slower helpers. A day rate suits fixed days like holiday-light installs. Lots of crews mix them, by person or by job.</p>
+        </details>
+        <details>
+          <summary>Should cash from customers come off their pay?</summary>
+          <p>If they kept it, yes. Cash a crew member collected and held onto is money they&rsquo;ve already been paid. The mistakes happen when nobody writes it down, so record it the day it&rsquo;s collected.</p>
+        </details>
+        <details>
+          <summary>Do I take tax off their pay?</summary>
+          <p>Depends whether they&rsquo;re an employee or a subcontractor. Employees need payroll deductions; subcontractors invoice you and handle their own. Ask your accountant which applies.</p>
+        </details>
+        <details>
+          <summary>How does CrewDocket do it?</summary>
+          <p>You set each person&rsquo;s pay once. As jobs are marked done their pay adds up, cash they collected is subtracted, extras and what you&rsquo;ve paid are on the record, and they see the same number you do.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div>
+      <h2 class="h2 lit" id="final-h">Payday, without the argument.</h2>
+      <p class="sub">Free for your whole crew. No card.</p>
+      <div class="hero-cta">
+        <a class="btn btn-white" href="https://app.crewdocket.com/#/signup?ref=site-tool-crewpay-final">Start free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <script src="/js/crew-calc.js?v=1" defer></script>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="CrewDocket home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M5 7h22M5 16h14" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M5 25h8.5l3 3 9.5-9.5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CrewDocket</span></a>
+        <p>Get your nights back. Built in Collingwood, Ontario, by a window cleaner.</p>
+      </div>
+      <nav class="foot-col" aria-label="Trades">
+        <h4>Trades</h4>
+        <ul>
+          <li><a href="/window-cleaning-software">Window cleaning</a></li>
+          <li><a href="/pressure-washing-software">Pressure washing</a></li>
+          <li><a href="/gutter-cleaning-software">Gutters &amp; eavestroughs</a></li>
+          <li><a href="/lawn-care-software">Lawn care &amp; landscaping</a></li>
+          <li><a href="/snow-removal-software">Snow removal</a></li>
+          <li><a href="/holiday-lighting-software">Holiday lighting</a></li>
+          <li><a href="/painting-contractor-software">Painting</a></li>
+          <li><a href="/pool-service-software">Pools &amp; spas</a></li>
+          <li><a href="/property-maintenance-software">Property maintenance</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Product">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/#how">How it works</a></li>
+          <li><a href="/#more">Features</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#questions">Questions</a></li>
+          <li><a href="/moving-from-jobber">Moving from Jobber</a></li>
+          <li><a href="/help">Help</a></li>
+          <li><a href="/whats-new">What&rsquo;s new</a></li>
+          <li><a href="/hst-gst-calculator">HST &amp; GST calculator</a></li>
+          <li><a href="/job-price-calculator">Job price calculator</a></li>
+          <li><a href="/crew-pay-calculator" aria-current="page">Crew pay calculator</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Company">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="https://app.crewdocket.com/#/signup?ref=site-footer">Start free</a></li>
+          <li><a href="https://app.crewdocket.com/">Sign in</a></li>
+          <li><a href="mailto:sam@crewdocket.com">Contact</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>&copy; 2026 CrewDocket</span>
+      <span>Screens show a made-up business. Its names and numbers aren&rsquo;t real.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
