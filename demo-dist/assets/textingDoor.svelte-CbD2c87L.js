@@ -1,1 +1,0 @@
-import{Q as o}from"./svelte-CkWROPT8.js";import"./firestore-ClazW0hE.js";const e=o({known:!1,open:!1,requested:!1});let t=!1;function s(){if(!t){t=!0;{e.open=!0,e.known=!0;return}}}export{s as c,e as t};
