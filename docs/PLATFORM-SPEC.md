@@ -261,3 +261,73 @@ Each part answers a real pain:
 1. Put the pitch + Founding 50 on crewdocket.com.
 2. Hand-sell to 20 owners Sam knows (window cleaning groups, Dazzle subs, local crews). Do the move-over for them personally.
 3. The first 10 paying crews decide the real prices. Adjust before opening to the public.
+
+---
+
+## 12. What can go wrong, and how it's designed around
+
+Rated by **impact if it happens** (🔴 business-ending · 🟠 serious · 🟡 annoying). Each has a design answer; ✅ = already handled in code.
+
+### 12.1 Phone numbers and texting
+| # | Risk | Impact | Design |
+|---|---|---|---|
+| T1 | **One customer spams → Twilio suspends the whole parent account → every customer's texting dies** | 🔴 | Business check before a number (real website or Google listing, business address, card on file); 14-day ramp (50/day); auto-suspend on STOP rate > 3% or carrier-filter rate > 5%; first 3 campaigns held for Sam's one-tap approval; AUP in Terms. Keep `twilio-rest.js` provider-neutral so a second carrier (Telnyx/Bandwidth) can be added as a fallback. |
+| T2 | **Carriers silently filter a number** (texts "sent" but never arrive) | 🟠 | Track delivery error codes per line (30007 filtered, 30003/30005 unreachable). Line health score on the Platform screen; auto-pause promos on that line; one-click **number swap** that keeps the conversation history and tells customers the new number. |
+| T3 | **Customers want to keep the business number they already have** | 🟠 | Three options in the setup wizard: (a) new local number **forwarding calls to their cell** (calls still reach them); (b) **text-enable their existing landline/VoIP number** (Twilio Hosted SMS, no port; not possible for mobile numbers); (c) **port it in**. Defaults to (a). |
+| T4 | **Released number gets reassigned** → a stranger receives the old business's customer texts | 🟠 | Never release straight back to the pool: hold 90 days after cancel with an auto-reply ("<Business> has a new number: …"), and offer port-out first. |
+| T5 | Twilio balance hits $0 → everything stops silently | 🔴 | Auto-recharge (owner task) + alert at 2 weeks of runway + daily balance check job. |
+| T6 | Our webhooks are down → inbound texts lost | 🟠 | Twilio fallback URL; hourly backfill job pulls recent messages from the Twilio API and inserts any missing ones (keyed by message SID, so no duplicates). |
+| T7 | Double sends on retry | 🟡 | ✅ `sendClaims` one-text-per-request-id. |
+| T8 | Long texts or emoji turn 1 text into 3 (cost) | 🟡 | ✅ SmartEncoded. Add a live segment counter + cost preview in the composer; promos capped at 2 segments. |
+| T9 | Texting a landline (fails, still billed) | 🟡 | Twilio Lookup on the first text to a new number (~$0.005), result cached on the client record. |
+| T10 | Photos (MMS) are pricey and spotty in Canada | 🟡 | Send photos as a link to the client hub (already built: `sharePhotos`) instead of MMS. |
+| T11 | Calls to the business line | 🟡 | Forward-only (no outbound calling from CrewDocket numbers in v1). Avoids 911/E911 obligations. Voicemail goes to the owner's own phone. |
+
+### 12.2 Legal and compliance
+| # | Risk | Impact | Design |
+|---|---|---|---|
+| L1 | **US TCPA class actions** ($500–$1,500 *per text*) if a US customer texts promos without written consent | 🔴 | US promo line requires **express written consent** captured in-app (checkbox + timestamp + source); US quiet hours enforced as a **hard block** 8am–8pm recipient-local (stricter states such as FL/OK follow the strictest rule); no promos to US numbers on implied consent. Terms: the business is the sender and indemnifies CrewDocket. |
+| L2 | CASL complaint in Canada | 🟠 | Consent model (§10) with expiry, sender ID, unsubscribe in every promo, records kept 3+ years. |
+| L3 | Homeowner asks a business (or us) to delete their data | 🟡 | Terms/Privacy: business = controller, CrewDocket = processor. "Delete client" in the app removes messages + PII and keeps only what tax law needs (invoice totals). |
+| L4 | Data residency: a customer asks "is my data in Canada?" | 🟡 | Disclose hosting regions in Privacy (PIPEDA allows cross-border with disclosure). Revisit a Canadian Firestore region if a bigger customer asks. |
+| L5 | Someone else owns "CrewDocket" | 🟠 | Trademark search (CIPO + USPTO) before spending on marketing. |
+| L6 | We get sued for a bug (wrong invoice, missed booking) | 🟠 | Limitation of liability in Terms; tech E&O + cyber insurance once paying customers exist. |
+
+### 12.3 Money
+| # | Risk | Impact | Design |
+|---|---|---|---|
+| M1 | **Stripe Connect Express: the platform is on the hook for a business's negative balance** (refunds/chargebacks after payout) | 🔴 | Use **Standard** connected accounts (the business carries its own losses) or keep Express with Stripe-managed risk + payout delays for new accounts. **Decide before turning payments on.** |
+| M2 | Fraud sign-ups with stolen cards to get numbers and spam | 🟠 | Stripe Radar, card check before any number, ramp (T1), no number on Free. |
+| M3 | "Why is my bill $80?" disputes | 🟡 | Live usage meter in the app, alerts at 80%/100% of included texts, optional hard spending cap per business. |
+| M4 | Founding lifetime deals become a liability | 🟡 | Capped at 50; covers the Crew plan only; texting/AI usage still billed; AI fair-use clause. |
+| M5 | Wrong tax on CrewDocket invoices (HST by province, US sales tax) | 🟡 | Stripe Tax; register for HST under CWC Inc. (accountant). |
+| M6 | AI or Firebase bill spike (bug loop or abuse) | 🟠 | Google Cloud budget alerts at 50/90/100%; per-org rate limits (✅ `rateLimits` exists); max instances on functions; AI caps per plan. |
+
+### 12.4 Security and data
+| # | Risk | Impact | Design |
+|---|---|---|---|
+| S1 | **Crew member leaves with the whole client list** | 🟠 | Roles: crew sees only their assigned jobs/clients; export + bulk views are owner-only; audit log of bulk access. |
+| S2 | Owner account taken over | 🔴 | 2-step login for owners (Firebase MFA); new-device email alerts; export and number changes need re-auth. |
+| S3 | Owner locked out (lost email/phone) | 🟠 | Optional second owner; documented recovery process with ID check. |
+| S4 | Backups exist but never actually restore | 🔴 | Daily Firestore export (§5) + a **restore drill every quarter** into a scratch project, written down. |
+| S5 | Firestore rules bug exposes one business's data to another | 🔴 | Rules unit tests in CI (emulator), a cross-tenant read test as a required check. |
+| S6 | Secret leaked | 🟠 | ✅ secrets only in Secret Manager + gitignore; GitHub secret scanning on; yearly rotation. |
+
+### 12.5 Running the business
+| # | Risk | Impact | Design |
+|---|---|---|---|
+| B1 | **Sam is the only person who knows how it works** | 🟠 | Runbook in `docs/` (deploy, restore, suspend a business, swap a number, refund); all alerts go to one inbox. |
+| B2 | Two computers, two versions (happened this month) | 🔴 | Deploy only from GitHub via CI (§5). |
+| B3 | Twilio/Stripe/Google outage | 🟡 | Status page; sends queue and retry; the app keeps working offline-first for jobs and quotes. |
+| B4 | Support load crushes Sam as sign-ups grow | 🟠 | Help center (✅ site/help), in-app ticket (✅ `helpTickets`), AI first-reply draft for tickets, canned answers. |
+| B5 | Nobody signs up (current state) | 🔴 | §11.4: the pitch, Founding 50 and hand-selling come **before** more building. |
+
+### 12.6 The top 8 to lock down before the first paying customer
+1. T1 abuse controls (ramp, auto-suspend on STOP rate, business check)
+2. T5 Twilio auto-recharge + balance alert
+3. M1 decide Standard vs Express connected accounts
+4. S4 daily backups + one restore drill
+5. S5 cross-tenant rules test
+6. L1 US hard rules (or simply **Canada-only at launch**)
+7. B2 deploy from GitHub only
+8. Legal pages (§6) with the AUP and operator name
