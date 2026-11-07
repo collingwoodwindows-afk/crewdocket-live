@@ -175,10 +175,89 @@ SHAKEN/STIR + CNAM via Trust Hub so calls show the business name, not "Spam Like
 
 | Phase | What | Needs |
 |---|---|---|
-| **1. Now** | Legal pages + SMS policy + operator name; HELP keyword; texting claim gate tied to billing; Firestore daily backups; ops alerts | Nothing (backend + site) |
+| **1. Now** | Pitch + Founding 50 on the site; legal pages + SMS policy + operator name; HELP keyword; texting claim gate tied to billing; Firestore daily backups; ops alerts | Nothing (backend + site) |
 | **2. Billing** | `billing-fns.js`, plans, Stripe Tax, meter, dunning, release-on-cancel, margins job | Stripe (task 8), prices (task 7) |
 | **3. Texting live (Canada)** | Keys fixed, CWC moved to its own subaccount, end-to-end test on a test org, then open to customers | Tasks 1–5 |
 | **4. App screens** | Billing, trial banner, texting wizard, data screen, platform flags | Home-PC source (task 6) |
 | **5. Data ownership** | Export zip, Drive backup, delete account, port-out flow | Phase 4 for the screens; backend can go first |
 | **6. US** | A2P registration engine + form | ISV switch (task 4) + a real US customer |
 | **7. CI** | GitHub Action deploys from `main` | Phase 4 (full source in repo) |
+
+---
+
+## 10. Two lines per business: Main line + Promo line (STOP handling)
+
+**Problem:** a customer who texts STOP to a promo blast must never cut off the business's real line (quotes, "we're on our way", invoices). Owners will refuse to run campaigns if that risk exists.
+
+**Design: every business can have two numbers, with different jobs.**
+
+| | **Main line** | **Promo line** (add-on) |
+|---|---|---|
+| Used for | 1:1 conversations, quotes, booking, reminders, on-the-way, invoices, receipts | Campaigns, seasonal offers, re-booking pushes, review requests |
+| Message type (CASL) | Transactional: exempt from CASL consent when it's about a quote they asked for, an ongoing job, or a payment | Commercial (CEM): needs consent and an unsubscribe in every message |
+| STOP on this line means | "Stop all texts from this business number." Carriers enforce it, so we must honour it | "Stop promos." **Main line keeps working** |
+| US registration (later) | Campaign use case: Customer Care / Account Notifications | Separate campaign: Marketing |
+| Sender ID | Business name on the first text in 90 days | Business name + "Reply STOP to opt out" on **every** promo |
+
+**Consent model** (per client, server-written, every change logged in `consentEvents`):
+```
+client.consent = {
+  transactional: implied (they're a customer or asked for a quote) | stopped,
+  marketing: none | express (date, source) | implied (purchase date → expires +2 yrs; inquiry → +6 mo) | stopped,
+  stoppedLines: ['main' | 'promo'],
+}
+```
+- **Campaigns only go to** clients with marketing consent that hasn't expired and who haven't stopped the promo line. The app shows *"412 eligible, 38 excluded (no consent / expired / opted out)"* before send.
+- **Implied consent expiry is automatic.** CASL: 2 years after the last paid job, 6 months after an inquiry. A job done today renews it. This alone is a feature Jobber doesn't do.
+- **Express consent capture:** checkbox on the booking/quote-accept page and lead form ("Text me seasonal offers"), plus "Reply YES to get offers" from the main line. Stored with timestamp + source.
+- **Replies to the promo line are never lost:** they land in the same customer conversation in the app, tagged *Promo*, and the owner replies from the **main line** by default.
+- **If someone STOPs the main line:** the client card shows *"Texts off. Call or email."* The owner can send one email asking them to text START if it was a mistake. We never text them again until they do.
+- **No promo line?** Campaigns are disabled on the main line, to protect it. That's the upsell, and it's the right thing to do anyway.
+
+**Build:** `lines/{org}/{main|promo}` instead of a single `number`; `twilioSend` takes `line`; campaign sender enforces promo line + consent filter; inbound routing maps the number to org + line; STOP handling is scoped per line.
+
+---
+
+## 11. Pricing and positioning: why a crew picks CrewDocket "without a doubt"
+
+### 11.1 The pitch (what nobody else says)
+> **"Half the price of Jobber for your whole crew. Your price never goes up. Pause it in the off-season. Take your data and your phone number any time. We'll move you over for free."**
+
+Each part answers a real pain:
+| Promise | Pain it kills | Cost to us |
+|---|---|---|
+| **Whole crew, one price** (no per-user fees) | Jobber/Housecall charge ~$29–100 per extra user | ~$0: users are nearly free to host |
+| **Price lock for life** | Jobber raised Core $39→$49 and Connect $119→$139 in 2026 | Inflation only; offset by add-ons |
+| **Season pause: $5/mo** keeps data + number | Window/lawn/snow/pressure-washing crews pay for 4–5 dead months | Hosting is pennies; number ~$1.15 |
+| **Your data + your number are yours** (export, Drive backup, port-out, shutdown promise) | Fear of being trapped | Small one-time build |
+| **Free move-over** (we import their Jobber/HCP export) | Switching is the #1 reason people stay | Our time at first, then a script |
+| **Built for crews that actually run like this:** crew % pay, cash collected by crew, subcontract (Dazzle-style) payouts, HST built in | Every owner who's had a "what do I owe my guy?" argument | Already partly built |
+
+### 11.2 Plans (CAD, placeholders for Sam to finalise)
+| Plan | Price | Who | Includes |
+|---|---|---|---|
+| **Free** | $0 | Solo starting out | Up to 25 active clients, quotes, invoices, scheduling. No business line. Light AI (10 drafts/mo). **This is the distribution engine.** |
+| **Crew** | **$39/mo**, or $390/yr | Everyone else | Unlimited clients and users, crew pay, payments, AI (fair use), client hub |
+| **Season pause** | $5/mo | Crew plan, off-season | Read-only, data + numbers kept, unpause any time |
+| **Founding 50** | $499 once | First 50 businesses | Crew plan forever, price-locked; texting usage still billed |
+| Main line | +$15/mo | | Local number, 500 texts included, ~3¢ after |
+| Promo line | +$9/mo | | Second number, 500 texts included, ~3¢ after |
+| US texting setup | +$49 once, +$4/mo | US businesses | Carrier registration done for them |
+| Card payments | 1% on top of Stripe | | Already built (`PLATFORM_FEE_PCT`); waived for Founding |
+
+### 11.3 Does it lose money? (per business per month, CAD, rough)
+| | Revenue | Our cost | Margin |
+|---|---|---|---|
+| Free | $0 | ~$0.30 (hosting + capped AI) | −$0.30 → fine as marketing, capped at 25 clients |
+| Crew | $39 | ~$2–4 (hosting, AI, Stripe billing fee) | **~$35** |
+| Crew + main line (500 texts) | $54 | ~$10–12 | **~$42** |
+| Crew + both lines | $63 | ~$17–19 | **~$45** |
+| Season pause | $5 | ~$1.50 (number + storage) | ~$3.50 |
+| Founding $499 | $499 once | ~$3/mo forever | Covers ~12 years at cost; worth it for 50 early users who become the reviews |
+
+**Guardrails so nothing runs at a loss:** AI fair-use caps per plan; texting is always usage-billed; founding is capped at 50; Free has no number and a client cap.
+
+### 11.4 What to do first (before any of the build)
+1. Put the pitch + Founding 50 on crewdocket.com.
+2. Hand-sell to 20 owners Sam knows (window cleaning groups, Dazzle subs, local crews). Do the move-over for them personally.
+3. The first 10 paying crews decide the real prices. Adjust before opening to the public.
