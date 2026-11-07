@@ -1,13 +1,42 @@
-/* Homepage v2: the story sections. Builds on site.css tokens. */
+/* crewdocket.com homepage. Builds on site.css tokens (--bg, --panel, --line, --ink, --cobalt, --ease).
+   One idea per section; the product is the only imagery. */
 
 .head { max-width: 760px; }
 .head .h2 { margin-top: 0; }
 
-/* Sound familiar: the pain on top, the fix underneath. */
-.pains { list-style: none; padding: 0; margin: 64px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* ─── Hero stage: the product at real scale, lit from behind ─────────── */
+.stage-hero { position: relative; margin: 76px auto 0; max-width: 1040px; height: 640px; isolation: isolate; }
+.stage-hero::before {
+  content: ''; position: absolute; left: 50%; top: 46%; width: 760px; height: 520px; max-width: 100%;
+  transform: translate(-50%, -50%); z-index: -1; filter: blur(30px);
+  background: radial-gradient(closest-side, rgba(59,130,246,.30), rgba(59,130,246,.08) 55%, transparent 75%);
+}
+.sh-phone { position: absolute; left: 50%; top: 0; width: 300px; transform: translateX(-50%); z-index: 2; }
+.sh-card { position: absolute; z-index: 1; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2), 0 40px 80px -30px rgba(0,0,0,.9); }
+.sh-card img { display: block; width: 100%; }
+.sh-pay { left: 1%; top: 300px; width: 320px; padding: 14px 12px 8px; transform: rotate(-3deg); }
+.sh-paid { right: 1%; top: 120px; width: 290px; transform: rotate(2.5deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+.sh-notif { position: absolute; z-index: 3; left: 3%; top: 70px; width: 340px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sh-card, .sh-notif { animation: sh-float 9s ease-in-out infinite alternate; }
+  .sh-paid { animation-delay: -4s; }
+  .sh-notif { animation-delay: -2s; }
+  @keyframes sh-float { from { translate: 0 0; } to { translate: 0 -10px; } }
+}
+@media (max-width: 960px) {
+  .stage-hero { height: 600px; margin-top: 56px; }
+  .sh-card { display: none; }
+  .sh-phone { width: 280px; top: 56px; }
+  .sh-notif { left: 50%; top: 0; width: min(340px, calc(100% - 16px)); transform: translateX(-50%); }
+  @media (prefers-reduced-motion: no-preference) { .sh-notif { animation: none; } }
+}
+@media (max-width: 560px) { .stage-hero { height: 540px; } .sh-phone { width: 250px; } }
+
+/* ─── Sound familiar: the pain on top, the fix underneath ────────────── */
+.pains { list-style: none; padding: 0; margin: 64px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 980px; }
 .pains li {
-  position: relative; display: flex; flex-direction: column; gap: 18px;
-  padding: 28px 26px 26px; border-radius: 22px;
+  display: flex; flex-direction: column; gap: 18px; padding: 28px 26px 26px; border-radius: 22px;
   background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01)), var(--panel);
   box-shadow: inset 0 0 0 1px var(--line);
   transition: transform .4s var(--ease), box-shadow .4s var(--ease);
@@ -16,146 +45,69 @@
 .pain { font-size: 20px; line-height: 1.35; letter-spacing: -.025em; font-weight: 500; color: var(--ink); text-wrap: balance; }
 .fix { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 15px; line-height: 1.55; }
 .fix b { color: var(--sky); font-weight: 600; }
-@media (max-width: 1020px) { .pains { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .pains { grid-template-columns: 1fr; } .pain { font-size: 19px; } }
 
-/* The loop: five steps joined by one line. */
-.loop { list-style: none; padding: 0; margin: 64px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; position: relative; counter-reset: loop; }
-.loop::before { content: ''; position: absolute; left: 6%; right: 6%; top: 21px; height: 1px; background: linear-gradient(90deg, transparent, var(--cobalt) 12%, var(--cobalt) 88%, transparent); opacity: .55; }
+/* ─── The loop: five steps on one line ───────────────────────────────── */
+.loop { list-style: none; padding: 0; margin: 64px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; position: relative; }
+.loop::before { content: ''; position: absolute; left: 6%; right: 6%; top: 21px; height: 1px; opacity: .55;
+  background: linear-gradient(90deg, transparent, var(--cobalt) 12%, var(--cobalt) 88%, transparent); }
 .loop li { position: relative; padding: 0 6px; }
 .loop .n {
   position: relative; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
   font: 600 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: #fff;
   background: radial-gradient(circle at 50% 35%, var(--cobalt-hi), var(--cobalt) 70%);
-  box-shadow: 0 0 0 6px var(--bg), 0 0 28px var(--glow);
+  box-shadow: 0 0 0 6px var(--bg);
 }
-.loop li:nth-child(3) .n { box-shadow: 0 0 0 6px var(--bg), 0 0 0 7px var(--cobalt-hi), 0 0 40px var(--glow); }
+.loop li:nth-child(3) .n { box-shadow: 0 0 0 6px var(--bg), 0 0 0 7px var(--cobalt-hi); }
 .loop h3 { margin-top: 22px; font-size: 18px; letter-spacing: -.025em; }
 .loop p { margin-top: 8px; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
 @media (max-width: 1020px) {
   .loop { grid-template-columns: 1fr; gap: 0; }
-  .loop::before { left: 21px; right: auto; top: 10px; bottom: 10px; width: 1px; height: auto; background: linear-gradient(180deg, transparent, var(--cobalt) 8%, var(--cobalt) 92%, transparent); }
+  .loop::before { left: 21px; right: auto; top: 10px; bottom: 10px; width: 1px; height: auto;
+    background: linear-gradient(180deg, transparent, var(--cobalt) 8%, var(--cobalt) 92%, transparent); }
   .loop li { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 20px; padding: 0 0 30px; }
   .loop .n { grid-row: span 2; }
   .loop h3 { margin-top: 9px; }
 }
 .loop-shots { margin: 72px auto 0; max-width: 820px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; position: relative; isolation: isolate; }
-.loop-shots::before { content: ''; position: absolute; inset: 10% 6%; z-index: -1; background: radial-gradient(closest-side, rgba(59,130,246,.28), transparent 78%); filter: blur(40px); }
-.loop-shots figure { margin: 0; }
+.loop-shots::before { content: ''; position: absolute; inset: 10% 6%; z-index: -1; filter: blur(40px); background: radial-gradient(closest-side, rgba(59,130,246,.24), transparent 78%); }
+.loop-shots figure { margin: 0; overflow: hidden; }
+.loop-shots img { width: 100%; max-height: 470px; object-fit: cover; object-position: top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
 .loop-shots figcaption { margin-top: 12px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
-@media (max-width: 560px) { .loop-shots { grid-template-columns: 1fr; max-width: 360px; } }
+@media (max-width: 560px) {
+  .loop-shots { gap: 10px; max-width: none; }
+  .loop-shots img { max-height: 300px; }
+  .loop-shots .panel.tight { padding: 10px 8px 8px; }
+  .loop-shots figcaption { font-size: 12px; }
+}
 
-/* What it replaces. */
-.stack { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 32px; align-items: center; }
-.stack-old { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.stack-old li {
-  padding: 10px 16px; border-radius: 999px; font-size: 15px; color: var(--ink-3);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  text-decoration: line-through; text-decoration-color: rgba(255,255,255,.28); text-decoration-thickness: 1px;
-}
-.stack-arrow svg { width: 34px; height: 34px; color: var(--cobalt-hi); }
-.stack-new {
-  display: flex; align-items: center; gap: 20px; padding: 28px 30px; border-radius: 24px;
-  background: radial-gradient(120% 140% at 0% 0%, rgba(59,130,246,.22), transparent 60%), var(--panel-2);
-  box-shadow: inset 0 0 0 1px rgba(91,155,255,.35), 0 40px 80px -40px rgba(59,130,246,.55);
-}
-.stack-new svg { flex: none; width: 52px; height: 52px; }
-.stack-new .mark-sheet { stroke: #f4f4f6; } .stack-new .mark-line { stroke: var(--cobalt); }
-.stack-new p { color: var(--ink-2); font-size: 16px; line-height: 1.5; }
-.stack-new b { display: block; color: #fff; font-size: 24px; letter-spacing: -.035em; margin-bottom: 4px; }
-@media (max-width: 900px) { .stack { grid-template-columns: 1fr; } .stack-arrow { justify-self: center; transform: rotate(90deg); } }
+/* ─── Feature art (texting, crew pay) ────────────────────────────────── */
+#texting .art, #crew .art { position: relative; isolation: isolate; display: flex; justify-content: center; }
+#texting .art::before, #crew .art::before { content: ''; position: absolute; inset: 4% 12%; z-index: -1; filter: blur(38px); background: radial-gradient(closest-side, rgba(59,130,246,.26), transparent 78%); }
+#crew .pay { width: min(520px, 100%); }
+.device.solo { position: relative; width: min(300px, 78vw); margin: 0 auto; }
+.kicker .tag { font-weight: 600; font-size: 12px; color: var(--ink); padding: 4px 8px; border-radius: 6px; background: rgba(59,130,246,.18); }
+.early { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--ink-3); font-size: 14.5px; }
 
-/* From Sam. */
-.founder { margin: 0; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 64px; align-items: center; }
-.founder-photo {
-  aspect-ratio: 4 / 5; border-radius: 26px; display: grid; place-items: center; color: var(--ink-3); font-size: 14px;
-  background: linear-gradient(160deg, rgba(59,130,246,.18), rgba(255,255,255,.02) 50%), var(--panel);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-}
+/* ─── From Sam: text-led ─────────────────────────────────────────────── */
+.founder { margin: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 56px; align-items: center; padding: 56px; border-radius: 28px;
+  background: radial-gradient(90% 120% at 0% 0%, rgba(59,130,246,.16), transparent 55%), var(--panel); box-shadow: inset 0 0 0 1px var(--line-2); }
+.founder-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; color: var(--ink-3); font-size: 14px; }
+.founder-mark svg { width: 72px; height: 72px; }
+.founder-mark .mark-sheet { stroke: #f4f4f6; } .founder-mark .mark-line { stroke: var(--cobalt); }
 .founder blockquote { margin: 0; }
+.founder .h2 { margin-top: 0; font-size: clamp(32px, 3.8vw, 48px); }
 .founder blockquote p { margin-top: 24px; font-size: clamp(19px, 2vw, 23px); line-height: 1.55; letter-spacing: -.015em; color: var(--ink); text-wrap: pretty; }
 .founder figcaption { margin-top: 26px; color: var(--ink-2); font-size: 15px; }
 .founder figcaption b { color: #fff; font-weight: 600; }
 .founder figcaption a { color: var(--sky); text-underline-offset: 3px; }
-@media (max-width: 900px) { .founder { grid-template-columns: 1fr; gap: 36px; } .founder-photo { max-width: 340px; } }
+@media (max-width: 900px) { .founder { grid-template-columns: 1fr; padding: 34px 24px; gap: 28px; } .founder-mark svg { width: 52px; height: 52px; } }
 
-/* Not live yet. */
-.soon { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.soon h3 { font-size: 19px; letter-spacing: -.025em; }
-.soon p { margin-top: 10px; color: var(--ink-2); font-size: 15.5px; line-height: 1.6; }
-.soon .panel { padding: 28px 28px 26px; }
-@media (max-width: 760px) { .soon { grid-template-columns: 1fr; } }
-
-/* Price. */
+/* ─── Price ──────────────────────────────────────────────────────────── */
 .price { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px 64px; align-items: center; padding: 56px 56px 52px; overflow: hidden; }
-.price::after { content: ''; position: absolute; right: -10%; top: -40%; width: 60%; height: 140%; background: radial-gradient(closest-side, rgba(59,130,246,.25), transparent); pointer-events: none; }
+.price::after { content: ''; position: absolute; right: -10%; top: -40%; width: 60%; height: 140%; pointer-events: none; background: radial-gradient(closest-side, rgba(59,130,246,.22), transparent); }
 .price .h2 { margin-top: 0; font-size: clamp(34px, 4.2vw, 52px); }
 .price .checks { margin-top: 0; }
 .price .btn { justify-self: start; grid-column: 1 / -1; }
 @media (max-width: 900px) { .price { grid-template-columns: 1fr; padding: 36px 26px 32px; } }
-
-/* Feature art: sized like the app draws them, lit from behind. */
-#crew .art, #canada .art { position: relative; isolation: isolate; display: flex; justify-content: center; }
-#crew .art::before, #canada .art::before { content: ''; position: absolute; inset: 0 8%; z-index: -1; background: radial-gradient(closest-side, rgba(59,130,246,.26), transparent 78%); filter: blur(36px); }
-#crew .pay { width: min(520px, 100%); }
-#canada .pay-card { width: min(360px, 100%); }
-.stack-old li { color: var(--ink-2); }
-
-/* Founder, without a photo: the words are the picture. */
-.founder { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); padding: 56px; border-radius: 28px;
-  background: radial-gradient(90% 120% at 0% 0%, rgba(59,130,246,.16), transparent 55%), var(--panel);
-  box-shadow: inset 0 0 0 1px var(--line-2); }
-.founder-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; color: var(--ink-3); font-size: 14px; }
-.founder-mark svg { width: 72px; height: 72px; filter: drop-shadow(0 0 24px var(--glow)); }
-.founder-mark .mark-sheet { stroke: #f4f4f6; } .founder-mark .mark-line { stroke: var(--cobalt); }
-.founder .h2 { margin-top: 0; font-size: clamp(32px, 3.8vw, 48px); }
-@media (max-width: 900px) { .founder { grid-template-columns: 1fr; padding: 34px 24px; gap: 28px; } .founder-mark svg { width: 52px; height: 52px; } }
-
-/* Founder with a real job photo. */
-.founder { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding: 18px; gap: 56px; }
-.founder blockquote { padding: 30px 38px 30px 0; }
-.founder-photo { position: relative; aspect-ratio: auto; display: block; border-radius: 18px; overflow: hidden; box-shadow: none; background: none; }
-.founder-photo img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; object-position: 35% 50%; filter: saturate(.92) contrast(1.03); }
-.founder-photo span { position: absolute; left: 14px; bottom: 12px; padding: 5px 9px; border-radius: 8px; font-size: 12.5px; color: #fff; background: rgba(5,5,6,.55); backdrop-filter: blur(6px); }
-@media (max-width: 900px) { .founder { grid-template-columns: 1fr; padding: 14px; gap: 8px; } .founder blockquote { padding: 18px 12px 16px; } .founder-photo img { min-height: 0; aspect-ratio: 4 / 3; } }
-
-/* Business texting. */
-.kicker .tag { font-weight: 600; font-size: 12px; color: var(--ink); padding: 4px 8px; border-radius: 6px; background: rgba(59,130,246,.18); }
-#texting .art { position: relative; isolation: isolate; display: flex; justify-content: center; }
-#texting .art::before { content: ''; position: absolute; inset: 4% 14%; z-index: -1; background: radial-gradient(closest-side, rgba(59,130,246,.26), transparent 78%); filter: blur(40px); }
-.device.solo { position: relative; width: min(300px, 78vw); margin: 0 auto; left: auto; right: auto; top: auto; bottom: auto; transform: none; }
-.early { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--ink-3); font-size: 14.5px; }
-
-/* Loop shots: two cards the same height, the taller one fades out. */
-.loop-shots figure .panel, .loop-shots figure { overflow: hidden; }
-.loop-shots img { max-height: 470px; width: 100%; object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
-.pains.four { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 980px; }
-@media (max-width: 620px) { .pains.four { grid-template-columns: 1fr; } }
-
-/* Hero: the real job, with the office happening on the phone. */
-.hero-shot { position: relative; margin: 72px auto 0; max-width: 1056px; aspect-ratio: 16 / 9; border-radius: 26px; isolation: isolate; text-align: left; }
-.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; border-radius: 26px; filter: saturate(.9) brightness(.82); box-shadow: 0 0 0 1px var(--line-2), 0 60px 120px -50px rgba(0,0,0,.9); }
-.hero-shot::after { content: ''; position: absolute; inset: 0; border-radius: 26px; pointer-events: none; background: linear-gradient(90deg, transparent 35%, rgba(5,5,6,.55) 75%), linear-gradient(0deg, rgba(5,5,6,.6), transparent 40%); }
-.hero-shot .device { position: absolute; z-index: 2; right: 7%; top: 9%; width: 25%; min-width: 180px; }
-.hero-shot .notif { position: absolute; z-index: 3; left: auto; right: 27%; top: auto; bottom: 10%; width: min(46%, 350px); }
-@media (max-width: 860px) {
-  .hero-shot { aspect-ratio: 4 / 5; margin-top: 48px; }
-  .hero-photo { object-position: 22% 50%; }
-  .hero-shot .device { right: 5%; top: auto; bottom: -6%; width: 46%; min-width: 0; }
-  .hero-shot .notif { right: auto; left: 4%; bottom: auto; top: 5%; width: min(84%, 320px); }
-}
-
-/* Hero recomposed: the crew member stays clear of the UI. */
-.hero-shot { aspect-ratio: 16 / 10; }
-.hero-photo { object-position: 38% 72%; }
-.hero-shot::after { background: linear-gradient(90deg, transparent 50%, rgba(5,5,6,.6) 85%), linear-gradient(0deg, rgba(5,5,6,.45), transparent 35%); }
-.hero-shot .device { right: 6%; top: 8%; width: 24%; }
-.hero-shot .notif { left: 4%; right: auto; top: 6%; bottom: auto; width: min(40%, 340px); }
-@media (max-width: 860px) {
-  .hero-shot { aspect-ratio: 4 / 5; }
-  .hero-photo { object-position: 30% 70%; }
-  .hero-shot::after { background: linear-gradient(0deg, rgba(5,5,6,.55), transparent 45%); }
-  .hero-shot .device { right: 4%; bottom: -8%; top: auto; width: 38%; }
-  .hero-shot .notif { left: 4%; top: 4%; width: min(80%, 300px); }
-}
-@media (max-width: 560px) { .loop-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 10px; } .loop-shots img { max-height: 300px; } .loop-shots .panel.tight { padding: 10px 8px 8px; } .loop-shots figcaption { font-size: 12px; } }
