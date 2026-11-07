@@ -110,3 +110,24 @@
 .founder-mark .mark-sheet { stroke: #f4f4f6; } .founder-mark .mark-line { stroke: var(--cobalt); }
 .founder .h2 { margin-top: 0; font-size: clamp(32px, 3.8vw, 48px); }
 @media (max-width: 900px) { .founder { grid-template-columns: 1fr; padding: 34px 24px; gap: 28px; } .founder-mark svg { width: 52px; height: 52px; } }
+
+/* Founder with a real job photo. */
+.founder { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding: 18px; gap: 56px; }
+.founder blockquote { padding: 30px 38px 30px 0; }
+.founder-photo { position: relative; aspect-ratio: auto; display: block; border-radius: 18px; overflow: hidden; box-shadow: none; background: none; }
+.founder-photo img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; object-position: 35% 50%; filter: saturate(.92) contrast(1.03); }
+.founder-photo span { position: absolute; left: 14px; bottom: 12px; padding: 5px 9px; border-radius: 8px; font-size: 12.5px; color: #fff; background: rgba(5,5,6,.55); backdrop-filter: blur(6px); }
+@media (max-width: 900px) { .founder { grid-template-columns: 1fr; padding: 14px; gap: 8px; } .founder blockquote { padding: 18px 12px 16px; } .founder-photo img { min-height: 0; aspect-ratio: 4 / 3; } }
+
+/* Business texting. */
+.kicker .tag { font-weight: 600; font-size: 12px; color: var(--ink); padding: 4px 8px; border-radius: 6px; background: rgba(59,130,246,.18); }
+#texting .art { position: relative; isolation: isolate; display: flex; justify-content: center; }
+#texting .art::before { content: ''; position: absolute; inset: 4% 14%; z-index: -1; background: radial-gradient(closest-side, rgba(59,130,246,.26), transparent 78%); filter: blur(40px); }
+.device.solo { position: relative; width: min(300px, 78vw); margin: 0 auto; left: auto; right: auto; top: auto; bottom: auto; transform: none; }
+.early { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--ink-3); font-size: 14.5px; }
+
+/* Loop shots: two cards the same height, the taller one fades out. */
+.loop-shots figure .panel, .loop-shots figure { overflow: hidden; }
+.loop-shots img { max-height: 470px; width: 100%; object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+.pains.four { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 980px; }
+@media (max-width: 620px) { .pains.four { grid-template-columns: 1fr; } }
