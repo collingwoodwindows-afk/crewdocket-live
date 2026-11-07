@@ -712,3 +712,72 @@ table.rates td:first-child { color: var(--ink); font-weight: 500; }
 .marquee li:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
 .calc-field[hidden] { display: none; }
 .calc-mode + .calc-grid { margin-top: 2px; }
+
+/* ─── Hero film: the product tour, with a chapter bar like a player ──────
+   Wide cut on desktop, a tall cut on phones (picked by <source media>).
+   The poster image sits under the video until the first frame paints. */
+.film { position: relative; margin: 52px auto 0; max-width: 1240px; isolation: isolate; }
+.film::before { content: ''; position: absolute; inset: 6% 8% 14%; z-index: -1; filter: blur(60px);
+  background: radial-gradient(closest-side, rgba(59,130,246,.26), rgba(59,130,246,.07) 60%, transparent 80%); }
+.film-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; background: #050506;
+  box-shadow: 0 0 0 1px var(--line-2), 0 60px 120px -50px rgba(0,0,0,.95); }
+.film-poster img, .film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.film-video { background: transparent; }
+.film-toggle { position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 99px; border: 0; cursor: pointer;
+  background: rgba(24,24,30,.78); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; opacity: .72; transition: opacity .2s; }
+.film-toggle:hover, .film-toggle:focus-visible { opacity: 1; }
+.film-toggle:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 2px; }
+.film-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.film-toggle .i-play { display: none; fill: currentColor; stroke-width: 1.5; }
+.film.is-paused .film-toggle .i-pause { display: none; }
+.film.is-paused .film-toggle .i-play { display: block; }
+.film-chapters { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+.film-chapters button { display: flex; flex-direction: column; width: 100%; padding: 0 0 4px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--ink-3); font: inherit; }
+.fc-bar { display: block; height: 2px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+.fc-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+.film-chapters b { margin-top: 14px; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink-2); transition: color .2s; }
+.fc-sub { margin-top: 4px; font-size: 13.5px; line-height: 1.4; }
+.film-chapters button:hover b, .film-chapters .is-on b { color: var(--ink); }
+.film-chapters .is-done .fc-bar i { transform: scaleX(1); background: var(--ink-3); }
+.film-chapters button:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 6px; border-radius: 4px; }
+@media (max-width: 960px) { .film { margin-top: 56px; } .fc-sub { display: none; } .film-chapters { gap: 14px; } }
+@media (max-width: 700px) {
+  .film { margin-top: 44px; }
+  .film-frame { aspect-ratio: 4 / 5; border-radius: 20px; }
+  .film-toggle { right: 12px; bottom: 12px; width: 36px; height: 36px; }
+  /* On a phone the chapters are a story-style segment bar; the names stay for screen readers. */
+  .film-chapters { margin-top: 14px; gap: 6px; }
+  .film-chapters button { padding: 10px 0; }
+  .film-chapters b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .fc-bar { height: 3px; }
+}
+
+/* A hero with a film is tighter so the film is in view on first load:
+   one-line headline on desktop; on phones, buttons side by side. */
+.hero.has-film { padding-top: 76px; }
+.has-film h1 { max-width: none; margin-top: 22px; font-size: clamp(44px, 6.3vw, 88px); line-height: 0.98; }
+.has-film .lede { margin-top: 20px; }
+.has-film .hero-cta { margin-top: 30px; }
+.has-film .hero-note { margin-top: 18px; }
+@media (max-width: 640px) {
+  .hero.has-film { padding-top: 36px; }
+  .has-film h1 { margin-top: 16px; font-size: clamp(42px, 12vw, 52px); }
+  .has-film .lede { margin-top: 16px; font-size: 17px; }
+  .has-film .hero-cta { margin-top: 24px; flex-wrap: nowrap; gap: 10px; }
+  .has-film .hero-cta .btn { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 12px; }
+  .has-film .hero-cta .long { display: none; }
+  .has-film .hero-note { margin-top: 14px; font-size: 13px; gap: 4px 14px; }
+  .has-film .film { margin-top: 28px; }
+}
+/* Short laptop screens: pull the film up further. */
+@media (min-width: 641px) and (max-height: 820px) {
+  .hero.has-film { padding-top: 44px; }
+  .has-film h1 { margin-top: 16px; font-size: clamp(44px, 5.2vw, 70px); }
+  .has-film .lede { font-size: 18px; }
+  .has-film .hero-cta { margin-top: 24px; }
+  .has-film .film { margin-top: 40px; }
+}
+
+/* The film further down a page (trade pages): centred heading above it. */
+.tour .head { margin: 0 auto; text-align: center; }
+.tour .film { margin-top: 44px; }

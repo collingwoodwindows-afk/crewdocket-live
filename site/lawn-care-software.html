@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://crewdocket.com/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=a71c8656b1">
+  <link rel="stylesheet" href="/styles/site.css?v=9e65a00d60">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CrewDocket","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://app.crewdocket.com/","description":"Lawn care & landscaping software: Weekly mows on a standing plan, seasonal contracts, cleanups by the hour — and a crew that sees their day and their pay on their own phone."}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I run a mowing route every week?","acceptedAnswer":{"@type":"Answer","text":"Yes. Put each client on a plan; they come up on the day they’re due and you book them in a tap. Nothing books itself without you."}},{"@type":"Question","name":"Does it work for landscaping jobs too?","acceptedAnswer":{"@type":"Answer","text":"Yes — hourly cleanups, mulch by the yard, aeration, hedges and bed maintenance are in the starting list."}}]}</script>
   <script src="/js/site.js?v=e83db5651a" defer></script>
@@ -134,6 +134,37 @@
     </div>
   </section>
 
+  <section class="section tight-top tour" aria-labelledby="tour-h">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">The tour</span>
+        <h2 class="h2 lit" id="tour-h">The whole office, in 27&nbsp;seconds.</h2>
+      </div>
+      <div class="film" data-chapters="0,4.5,9,13.5,18,22.5" data-length="27">
+        <div class="film-frame">
+          <picture class="film-poster">
+            <source media="(max-width: 700px)" srcset="/assets/video/film-tall.webp?v=1" width="864" height="1080">
+            <img src="/assets/video/film-wide.webp?v=1" width="1920" height="1200" alt="" loading="lazy" decoding="async">
+          </picture>
+          <video class="film-video" muted loop playsinline preload="none" disablepictureinpicture
+                 aria-label="A 27-second tour of CrewDocket: the owner's home screen, a customer accepting a quote, the calendar with the weather, an invoice paid by e-transfer, a crew member's pay, and business texting.">
+            <source media="(max-width: 700px)" src="/assets/video/film-tall.mp4?v=1" type="video/mp4">
+            <source src="/assets/video/film-wide.mp4?v=1" type="video/mp4">
+          </video>
+          <button class="film-toggle" type="button" aria-label="Pause the tour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 4.5v15l12-7.5z"/></svg></button>
+        </div>
+        <ol class="film-chapters" aria-label="Tour chapters">
+          <li><button type="button" data-i="0"><span class="fc-bar"><i></i></span><b>Your day</b><span class="fc-sub">What needs you, on one screen</span></button></li>
+          <li><button type="button" data-i="1"><span class="fc-bar"><i></i></span><b>Quotes</b><span class="fc-sub">Accepted from a link</span></button></li>
+          <li><button type="button" data-i="2"><span class="fc-bar"><i></i></span><b>Schedule</b><span class="fc-sub">Weather on the calendar</span></button></li>
+          <li><button type="button" data-i="3"><span class="fc-bar"><i></i></span><b>Get paid</b><span class="fc-sub">Invoiced when it&rsquo;s done</span></button></li>
+          <li><button type="button" data-i="4"><span class="fc-bar"><i></i></span><b>Crew pay</b><span class="fc-sub">Adds itself up</span></button></li>
+          <li><button type="button" data-i="5"><span class="fc-bar"><i></i></span><b>Texting</b><span class="fc-sub">Early access</span></button></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
   <section class="section tight-top" aria-labelledby="also-h">
     <div class="wrap">
       <span class="kicker">The whole office</span>
@@ -188,6 +219,7 @@
       </div>
     </div>
   </section>
+  <script src="/js/film.js?v=cad44640ff" defer></script>
 </main>
 
 <footer class="site-foot">
