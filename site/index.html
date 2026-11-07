@@ -23,14 +23,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/site.css?v=e2c90dd65a">
-  <link rel="stylesheet" href="/styles/home.css?v=a6f11f5829">
+  <link rel="stylesheet" href="/styles/home.css?v=fa60ef8876">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":"https://crewdocket.com/#org","name":"CrewDocket","url":"https://crewdocket.com/","logo":"https://crewdocket.com/icon-512.png","email":"sam@crewdocket.com","address":{"@type":"PostalAddress","addressLocality":"Collingwood","addressRegion":"ON","addressCountry":"CA"}},
     {"@type":"SoftwareApplication","name":"CrewDocket","url":"https://app.crewdocket.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Quotes customers accept from their phone, a schedule your crew can read, crew pay and invoices, in one app for outdoor service crews. Built in Canada.","publisher":{"@id":"https://crewdocket.com/#org"}}
   ]}
   </script>
-  <script src="/js/site.js?v=bff2985a6b" defer></script>
+  <script src="/js/demo.js?v=1" defer></script>
+  <script src="/js/site.js?v=e83db5651a" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -170,6 +171,42 @@
         <li><span class="n">4</span><h3>The invoice is already built</h3><p>Same lines and price they accepted, tax included, photos underneath. Send it in a tap.</p></li>
         <li><span class="n">5</span><h3>You get paid</h3><p>Paid comes off the list. Anyone who hasn&rsquo;t gets a reminder that&rsquo;s already written.</p></li>
       </ol>
+      <div class="tryit reveal">
+        <div class="tryit-copy">
+          <span class="kicker">Try it</span>
+          <h3 class="tryit-h">Go on, tap Done.</h3>
+          <p class="sub">This is the moment the office used to start. Now it&rsquo;s the moment it ends.</p>
+          <ol class="tryit-steps" aria-live="polite">
+            <li data-step="1">The crew taps Done on the job</li>
+            <li data-step="2">The invoice is already built, tax and all</li>
+            <li data-step="3">One tap sends it to the customer</li>
+            <li data-step="4">The e-transfer lands and it&rsquo;s marked paid</li>
+            <li data-step="5">Their pay for the day adds itself up</li>
+          </ol>
+          <button class="btn btn-glass btn-sm tryit-replay" type="button" hidden>Do it again</button>
+        </div>
+        <div class="device tryit-phone" data-demo><div class="frame"><div class="screen">
+          <div class="status" aria-hidden="true"><span>9:41</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#sb-signal"/></svg><svg viewBox="0 0 16 12"><use href="#sb-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#sb-batt"/></svg></span></div>
+          <span class="island" aria-hidden="true"></span>
+          <div class="da">
+            <div class="da-top"><b>Today</b><span class="da-av">M</span></div>
+            <div class="da-pay"><span>Your pay today</span><strong class="da-paynum">$0</strong><em class="da-paysub">1 job &middot; 0 done</em></div>
+            <div class="da-job">
+              <div class="da-jobrow"><span class="da-time">9am</span><div><b>Rosalie Mbeki</b><span>Eavestrough cleaning</span><span class="da-addr">12 Bell Hill Road</span></div><strong>$190</strong></div>
+              <button class="da-done" type="button" data-act="done">Mark done</button>
+            </div>
+            <div class="da-inv" hidden>
+              <div class="da-invhead"><span>Invoice #1012</span><span class="da-pill">Built</span></div>
+              <div class="da-invline"><span>Eavestrough cleaning</span><span>$190.00</span></div>
+              <div class="da-invline"><span>HST 13%</span><span>$24.70</span></div>
+              <div class="da-invline da-total"><span>Total</span><span>$214.70</span></div>
+              <button class="da-send" type="button" data-act="send">Send to Rosalie</button>
+            </div>
+            <div class="da-toast" hidden role="status"><span class="da-ti" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h22M5 16h14" stroke="#f4f4f6"/><path d="M5 25h8.5l3 3 9.5-9.5" stroke="#3b82f6"/></svg></span><div><b>E-transfer received</b><span>$214.70 from Rosalie &middot; Invoice #1012 paid</span></div></div>
+          </div>
+          <span class="home" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
     </div>
   </section>
 
@@ -477,6 +514,17 @@
           <p>No website? Your request link is a page of its own: your services, prices if you show them, reviews and a quote form. Have one? Copy one line into Wix, Squarespace or WordPress.</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ─── In 16 seconds ─────────────────────────────────────────────── -->
+  <section class="section tight-top" id="watch" aria-labelledby="watch-h">
+    <div class="wrap">
+      <div class="head reveal"><h2 class="h2" id="watch-h">The whole thing, in 16 seconds.</h2></div>
+      <figure class="loop-video reveal">
+        <video src="/assets/video/site-loop.mp4" poster="/assets/video/site-loop-poster.jpg" autoplay muted loop playsinline preload="metadata" width="1920" height="1080"
+               aria-label="A 16-second loop of CrewDocket: a customer accepts a quote, the invoice is already built, the crew member's pay adds up, and a customer texts the business number."></video>
+      </figure>
     </div>
   </section>
 

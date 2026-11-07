@@ -111,3 +111,66 @@
 .price .checks { margin-top: 0; }
 .price .btn { justify-self: start; grid-column: 1 / -1; }
 @media (max-width: 900px) { .price { grid-template-columns: 1fr; padding: 36px 26px 32px; } }
+
+/* Tap Done: the product in motion. */
+.loop-video { margin: 64px auto 0; max-width: 1056px; position: relative; isolation: isolate; }
+.loop-video::before { content: ''; position: absolute; inset: 8% 10%; z-index: -1; filter: blur(50px); background: radial-gradient(closest-side, rgba(59,130,246,.22), transparent 78%); }
+.loop-video video { display: block; width: 100%; height: auto; border-radius: 22px; background: var(--bg); box-shadow: 0 0 0 1px var(--line-2), 0 50px 100px -50px rgba(0,0,0,.9); }
+@media (max-width: 560px) { .loop-video { margin-top: 44px; } .loop-video video { border-radius: 14px; } }
+
+/* ─── Try it: an interactive Tap Done ───────────────────────────────── */
+.tryit { margin-top: 80px; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 72px; align-items: center; }
+.tryit-h { margin-top: 18px; font-size: clamp(34px, 4vw, 52px); line-height: 1.02; letter-spacing: -.05em; font-weight: 600; }
+.tryit-steps { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 4px; counter-reset: s; }
+.tryit-steps li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; color: var(--ink-3); font-size: 16px; transition: color .3s var(--ease), background-color .3s var(--ease); }
+.tryit-steps li::before { content: counter(s); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 600 13px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-3); transition: all .3s var(--ease); }
+.tryit-steps li.on { color: var(--ink); background: rgba(255,255,255,.035); }
+.tryit-steps li.on::before { content: '✓'; background: var(--cobalt); color: #fff; box-shadow: none; }
+.tryit-replay { margin-top: 22px; }
+.tryit-phone { width: min(340px, 82vw); justify-self: center; position: relative; }
+.tryit-phone::before { content: ''; position: absolute; inset: 6% -20%; z-index: -1; filter: blur(50px); background: radial-gradient(closest-side, rgba(59,130,246,.28), transparent 78%); }
+@media (max-width: 900px) { .tryit { grid-template-columns: 1fr; gap: 40px; } .tryit-phone { order: -1; } }
+
+/* The mini app inside the phone. Sizes in cqw so it scales with the frame. */
+.da { position: relative; height: 160cqw; padding: 2cqw 5.5cqw 0; font-family: var(--sans); color: var(--ink); overflow: hidden; }
+.da-top { display: flex; align-items: center; justify-content: space-between; padding: 2cqw 0 4cqw; border-bottom: 1px solid var(--line); }
+.da-top b { font-size: 7cqw; letter-spacing: -.03em; }
+.da-av { width: 9cqw; height: 9cqw; border-radius: 2.4cqw; display: grid; place-items: center; background: #1f2024; font-size: 3.8cqw; font-weight: 600; }
+.da-pay { padding: 5cqw 0 4cqw; display: grid; gap: 1.2cqw; }
+.da-pay span { font-size: 3.8cqw; color: var(--ink-3); }
+.da-paynum { font-size: 13cqw; letter-spacing: -.05em; font-variant-numeric: tabular-nums; transition: color .4s; }
+.da-paynum.up { color: #7dd3a7; }
+.da-paysub { font-style: normal; font-size: 3.6cqw; color: var(--ink-2); }
+.da-job { border-radius: 4.5cqw; background: #121216; box-shadow: inset 0 0 0 1px var(--line); padding: 4.5cqw; }
+.da-jobrow { display: grid; grid-template-columns: 11cqw minmax(0,1fr) auto; gap: 2.5cqw; align-items: start; font-size: 3.8cqw; }
+.da-jobrow b { display: block; font-size: 4.3cqw; }
+.da-jobrow span { display: block; color: var(--ink-2); }
+.da-jobrow .da-addr { color: var(--ink-3); font-size: 3.3cqw; }
+.da-jobrow strong { font-size: 4.6cqw; font-variant-numeric: tabular-nums; }
+.da-time { color: var(--ink-3) !important; }
+.da-done, .da-send { margin-top: 4cqw; width: 100%; height: 12cqw; border: 0; border-radius: 3.2cqw; font: 600 4.2cqw/1 var(--sans); color: #fff; background: var(--cobalt); cursor: pointer; transition: transform .15s, background-color .3s; }
+.da-done:active, .da-send:active { transform: scale(.97); }
+.da-done[data-state="pulse"], .da-send[data-state="pulse"] { animation: da-pulse 1.8s ease-in-out infinite; }
+@keyframes da-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(59,130,246,.55); } 50% { box-shadow: 0 0 0 2.4cqw rgba(59,130,246,0); } }
+.da-done.is-done { background: #1d3b2c; color: #7dd3a7; cursor: default; animation: none; }
+.da-inv { margin-top: 4cqw; border-radius: 4.5cqw; background: #121216; box-shadow: inset 0 0 0 1px rgba(91,155,255,.4); padding: 4.5cqw; font-size: 3.8cqw; animation: da-in .45s var(--ease) both; }
+.da-invhead { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 4.3cqw; margin-bottom: 2.5cqw; }
+.da-pill { font-size: 3.2cqw; padding: 1.2cqw 2.4cqw; border-radius: 99px; background: rgba(59,130,246,.2); color: var(--sky); }
+.da-pill.paid { background: rgba(52,168,108,.2); color: #7dd3a7; }
+.da-invline { display: flex; justify-content: space-between; padding: 1.4cqw 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.da-total { color: var(--ink); font-weight: 600; border-top: 1px solid var(--line); margin-top: 1cqw; padding-top: 2.4cqw; }
+.da-send.is-sent { background: #1f2024; color: var(--ink-2); cursor: default; animation: none; }
+.da-toast { position: absolute; left: 3cqw; right: 3cqw; top: 3cqw; display: grid; grid-template-columns: 10cqw minmax(0,1fr); gap: 3cqw; align-items: center; padding: 3.2cqw; border-radius: 5cqw; background: rgba(38,39,44,.96); box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 4cqw 10cqw rgba(0,0,0,.6); font-size: 3.5cqw; animation: da-drop .5s var(--ease) both; }
+.da-toast b { display: block; font-size: 3.9cqw; }
+.da-toast span { color: var(--ink-2); }
+.da-ti { width: 10cqw; height: 10cqw; border-radius: 2.6cqw; background: #0c0c0f; display: grid; place-items: center; }
+.da-ti svg { width: 6.5cqw; height: 6.5cqw; }
+@keyframes da-in { from { opacity: 0; transform: translateY(4cqw); } }
+@keyframes da-drop { from { opacity: 0; transform: translateY(-8cqw); } }
+@media (prefers-reduced-motion: reduce) { .da-inv, .da-toast { animation: none; } .da-done, .da-send { animation: none !important; } }
+
+/* Recap video */
+#watch .head { margin: 0 auto; text-align: center; }
+.tryit [hidden] { display: none !important; }
+.tryit-phone::before { inset: 6% 0; }
+.tryit { overflow-x: clip; overflow-y: visible; }

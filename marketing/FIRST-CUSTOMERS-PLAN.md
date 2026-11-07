@@ -38,6 +38,8 @@ Public business contacts only, from each business's own site (checked 2026-11-07
 | Gem Window Cleaning | Barrie | Family-owned, one-page site | via site | gemwindowcleaning.carrd.co |
 | Spring City Window Cleaning | Barrie | Local, BBB listed | via site | springcitywindowcleaning.ca |
 
+**Each one has its own 12-second video** that opens with their business name: `marketing/videos/personal/<name>.mp4` (marchmont, orillia-wc, sparkle, gem, spring-city). Attach it to Email B, or text it to their published business number. Change the first line of the email to: *"Made you a 12-second video, it's attached."* Personal video gets opened where a plain email gets skipped. To make one for anyone new: `npx remotion render Personal out.mp4 --props='{"business":"Name","town":"Town"}'` in `marketing/video` (Claude does this on request).
+
 Skipped on purpose: franchises (Shack Shine, Men In Kilts) that already have head-office software; multi-location companies (Mac-Klean); Sam's own businesses.
 
 **Email B (Sam, from his own email, one at a time):**

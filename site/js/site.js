@@ -98,3 +98,9 @@
     if (wide.addEventListener) wide.addEventListener('change', close);
   }
 })();
+
+// Looping product videos: honour "reduce motion" (stay on the poster frame).
+(function () {
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [].forEach.call(document.querySelectorAll('video[autoplay]'), function (v) { v.removeAttribute('autoplay'); v.pause(); });
+})();
