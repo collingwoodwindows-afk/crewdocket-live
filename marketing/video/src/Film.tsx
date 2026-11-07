@@ -31,19 +31,34 @@ const Window: React.FC<{ src: string; width: number; zoom?: [number, number]; or
 
 // A phone with a real status bar: the island sits in the bar, never on the app.
 // Children are positioned over the screenshot (percentages are of the screenshot).
-const Phone: React.FC<{ src: string; width: number; children?: React.ReactNode }> = ({ src, width, children }) => {
+const Phone: React.FC<{ src: string; width: number; scroll?: number; pin?: number; children?: React.ReactNode }> = ({ src, width, scroll = 0, pin = 0, children }) => {
   const pad = width * 0.028, sb = width * 0.118;
+  const imgH = (width - pad * 2) * (2289 / 1170); // every phone shot is 1170×2289
   return (
     <div style={{ position: "relative", width, borderRadius: width * 0.155, padding: pad, background: "linear-gradient(145deg,#4a4a52,#141417 30%,#0d0d0f 60%,#3a3a42)", boxShadow: "0 0 0 1.5px #000, 0 90px 160px -60px #000, 0 40px 120px -40px rgba(59,130,246,.3)" }}>
       <div style={{ position: "relative", borderRadius: width * 0.13, overflow: "hidden", background: "#09090b" }}>
         <div style={{ position: "relative", height: sb, display: "flex", alignItems: "center", justifyContent: "space-between", padding: `0 ${width * 0.085}px`, color: "#fff", fontFamily: "-apple-system, 'SF Pro Text', Geist, sans-serif", fontWeight: 600, fontSize: width * 0.04 }}>
           <span>9:41</span>
           <div style={{ position: "absolute", top: width * 0.024, left: "50%", width: width * 0.3, height: width * 0.083, transform: "translateX(-50%)", borderRadius: 99, background: "#000" }} />
-          <svg viewBox="0 0 64 14" width={width * 0.15} height={width * 0.033} fill="#fff"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><path d="M28 5a10 10 0 0 1 13 0l-1.6 1.7a7.6 7.6 0 0 0-9.8 0zM31.2 8.4a5.4 5.4 0 0 1 6.6 0L34.5 12z"/><rect x="45" y="1" width="16" height="12" rx="3" fill="none" stroke="#fff" strokeWidth="1.4" opacity=".5"/><rect x="47" y="3" width="11" height="8" rx="1.6"/><rect x="62" y="5" width="1.6" height="4" rx=".8" opacity=".5"/></svg>
+          <svg viewBox="0 0 80 14" width={width * 0.2} height={width * 0.035} fill="#fff">
+            <rect x="0" y="9" width="3.2" height="4.6" rx="1"/><rect x="5" y="6.4" width="3.2" height="7.2" rx="1"/><rect x="10" y="3.6" width="3.2" height="10" rx="1"/><rect x="15" y="0.8" width="3.2" height="12.8" rx="1"/>
+            <path d="M34.5 13.4 31.3 10.1a4.6 4.6 0 0 1 6.4 0z"/>
+            <path d="M28.6 7.6a8.4 8.4 0 0 1 11.8 0M25.7 4.6a12.6 12.6 0 0 1 17.6 0" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round"/>
+            <rect x="50" y="1.4" width="25" height="11.4" rx="3.6" fill="none" stroke="#fff" strokeOpacity=".42" strokeWidth="1.1"/>
+            <rect x="52.1" y="3.5" width="20.8" height="7.2" rx="2"/>
+            <path d="M76.6 5.2a2 2 0 0 1 0 3.8z" opacity=".42"/>
+          </svg>
         </div>
-        <div style={{ position: "relative" }}>
-          <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
-          {children}
+        <div style={{ position: "relative", overflow: "hidden" }}>
+          <div style={{ position: "relative", transform: `translateY(${-scroll}px)` }}>
+            <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
+            {children}
+          </div>
+          {pin > 0 && (
+            <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: imgH * pin, overflow: "hidden", background: "#09090b", boxShadow: scroll > 1 ? "0 1px 0 rgba(255,255,255,.08)" : undefined }}>
+              <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -106,15 +121,12 @@ const In: React.FC<{ delay?: number; from?: "up" | "left" | "right"; dist?: numb
   return <div style={{ position: "absolute", opacity: o, transform: t, ...style }}>{children}</div>;
 };
 
-// A viewport that scrolls a tall phone up, like a camera following the conversation.
-const Follow: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+// The texting phone: stays put with its status bar; the chat scrolls up under the
+// pinned contact header until "Book Thu" is in view, then it's tapped.
+const ThreadPhone: React.FC<{ width: number; dist: number }> = ({ width, dist }) => {
   const f = useCurrentFrame();
-  const y = interpolate(f, [34, 84], [0, -470], { ...clamp, easing: (t) => 1 - Math.pow(1 - t, 3) });
-  return (
-    <div style={{ position: "absolute", inset: 0, overflow: "hidden", WebkitMaskImage: "linear-gradient(transparent, #000 60px)", maskImage: "linear-gradient(transparent, #000 60px)" }}>
-      <div style={{ position: "absolute", left: 160, top: 20, transform: `translateY(${y}px)` }}>{children}</div>
-    </div>
-  );
+  const y = interpolate(f, [30, 78], [0, dist], { ...clamp, easing: (t) => 1 - Math.pow(1 - t, 3) });
+  return <Phone src="thread-phone.webp" width={width} scroll={y} pin={0.088}><Tap at={92} x="33%" y="78.8%" /></Phone>;
 };
 
 // ─── Beats ─────────────────────────────────────────────────────────────────
@@ -181,7 +193,7 @@ const beats: Beat[] = [
       <In from="up" style={{ left: 1180, top: 56 }}><Phone src="thread-phone.webp" width={540}><Tap at={70} x="33%" y="78.8%" /></Phone></In>
     </>,
     tall: <>
-      <In style={{ left: 0, top: 380, width: 1080, height: 970 }}><Follow><Phone src="thread-phone.webp" width={760}><Tap at={92} x="33%" y="78.8%" /></Phone></Follow></In>
+      <In style={{ left: 160, top: 396 }}><ThreadPhone width={760} dist={335} /></In>
     </>,
   },
 ];
