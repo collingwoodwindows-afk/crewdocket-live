@@ -166,3 +166,5 @@
 .price-fig span { padding-bottom: 4px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
 .price .checks li { color: var(--ink); }
 .price-fig + .sub { margin-top: 0; }
+.price-compare { grid-column: 1 / -1; margin: -6px 0 0; font-size: 15px; color: var(--ink-3); }
+.price-compare a { color: var(--sky); text-underline-offset: 3px; }
