@@ -810,3 +810,10 @@ table.rates td:first-child { color: var(--ink); font-weight: 500; }
 .help-none a { color: var(--sky); }
 .help-group[hidden], .help-cards > li[hidden] { display: none; }
 @media (max-width: 640px) { .help-search { margin: -8px auto 40px; } .help-search input { font-size: 16px; padding-right: 76px; } #help-count { right: 40px; } }
+
+/* Getting paid: the receipt and the how-to-pay page overlap as one composition (no dead corner). */
+@media (min-width: 761px) {
+  .st-paid { display: block; position: relative; min-height: 640px; }
+  .st-paid .paid-card { width: 64%; }
+  .st-paid .pay-card { position: absolute; right: 0; top: 150px; width: 50%; margin: 0; z-index: 2; }
+}
