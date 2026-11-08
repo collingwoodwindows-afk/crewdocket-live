@@ -791,3 +791,7 @@ table.rates td:first-child { color: var(--ink); font-weight: 500; }
   .help-body:has(> .help-shot) { grid-template-columns: minmax(0, 1fr); }
   .help-body > .help-shot { grid-column: 1; grid-row: auto; position: static; width: min(280px, 74%); margin: 36px auto 4px; }
 }
+
+.lost-links { margin-top: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 15px; }
+.lost-links a { color: var(--ink-2); text-decoration: none; }
+.lost-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
