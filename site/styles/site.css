@@ -376,7 +376,7 @@ p { margin: 0; }
 
 .st-crew { display: grid; grid-template-columns: 300px 300px; justify-content: center; align-items: start; }
 .st-crew .device { width: 300px; position: relative; z-index: 1; }
-.st-crew .pay { position: relative; z-index: 2; margin: 170px 0 0 -40px; }
+.st-crew .pay { position: relative; z-index: 2; margin: 170px 0 0 -10px; }
 
 .st-paid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .st-paid .pay-card { margin-top: 100px; }
