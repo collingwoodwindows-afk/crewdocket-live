@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://crewdocket.com/assets/og/help.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=d15e287e33">
+  <link rel="stylesheet" href="/styles/site.css?v=d856f0fb6a">
 
   <script src="/js/site.js?v=e83db5651a" defer></script>
 </head>
@@ -55,54 +55,61 @@
 
   <section class="section tight-top" aria-label="Guides">
     <div class="wrap">
+      <div class="help-search" role="search">
+        <label class="visually-hidden" for="help-q">Search the guides</label>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="help-q" type="search" placeholder="Search: invoice, crew pay, rain&hellip;" autocomplete="off" enterkeyhint="search">
+        <span id="help-count" aria-live="polite"></span>
+      </div>
+      <p id="help-none" class="help-none" hidden>No guide for that yet. Email <a href="mailto:sam@crewdocket.com">sam@crewdocket.com</a> and you&rsquo;ll get an answer from the person who built it.</p>
       <div class="help-group">
         <h2 class="kicker">Getting started</h2>
         <ul class="help-cards">
-          <li><a class="glass help-card" href="/help/set-up-your-business"><h3>Set up your business</h3><p>Your name, contact details, trade and tax — what customers see on every quote and invoice.</p></a></li>
-          <li><a class="glass help-card" href="/help/phone-alerts"><h3>Alerts on your phone</h3><p>New leads, quote answers and the Monday brief on your phone, even with the app closed.</p></a></li>
-          <li><a class="glass help-card" href="/help/import-your-customers"><h3>Bring your customers over</h3><p>Import a CSV from Jobber, Housecall Pro, QuickBooks, Google Contacts or a spreadsheet.</p></a></li>
-          <li><a class="glass help-card" href="/help/set-your-prices"><h3>Set your prices</h3><p>Your price book: the services you sell and what you charge for each.</p></a></li>
+          <li data-k="business name logo contact address trade tax start setup account"><a class="glass help-card" href="/help/set-up-your-business"><h3>Set up your business</h3><p>Your name, contact details, trade and tax — what customers see on every quote and invoice.</p></a></li>
+          <li data-k="notifications alerts push phone buzz monday brief"><a class="glass help-card" href="/help/phone-alerts"><h3>Alerts on your phone</h3><p>New leads, quote answers and the Monday brief on your phone, even with the app closed.</p></a></li>
+          <li data-k="import jobber housecall quickbooks csv spreadsheet google contacts move switch clients customers list"><a class="glass help-card" href="/help/import-your-customers"><h3>Bring your customers over</h3><p>Import a CSV from Jobber, Housecall Pro, QuickBooks, Google Contacts or a spreadsheet.</p></a></li>
+          <li data-k="price book prices rates services cost per window square foot templates"><a class="glass help-card" href="/help/set-your-prices"><h3>Set your prices</h3><p>Your price book: the services you sell and what you charge for each.</p></a></li>
         </ul>
       </div>
       <div class="help-group">
         <h2 class="kicker">Quotes and jobs</h2>
         <ul class="help-cards">
-          <li><a class="glass help-card" href="/help/send-a-quote"><h3>Send a quote</h3><p>Build it from your price book, send it by text or email, and see when it’s opened.</p></a></li>
-          <li><a class="glass help-card" href="/help/book-a-job"><h3>Book a job</h3><p>Put work on the calendar and give it to someone on your crew.</p></a></li>
-          <li><a class="glass help-card" href="/help/move-a-rain-day"><h3>Move a rain day</h3><p>Move a whole day of jobs at once, with each customer’s text already written.</p></a></li>
-          <li><a class="glass help-card" href="/help/regular-customers"><h3>Regular customers</h3><p>Put a customer on a plan — every two weeks, monthly, seasonal — and book each visit in one tap.</p></a></li>
-          <li><a class="glass help-card" href="/help/photos-and-sign-off"><h3>Job photos and sign-off</h3><p>Before-and-after photos on the job, and the customer’s signature when it’s done.</p></a></li>
+          <li data-k="quote estimate packages good better best accept text email follow up"><a class="glass help-card" href="/help/send-a-quote"><h3>Send a quote</h3><p>Build it from your price book, send it by text or email, and see when it’s opened.</p></a></li>
+          <li data-k="book schedule job calendar assign crew day"><a class="glass help-card" href="/help/book-a-job"><h3>Book a job</h3><p>Put work on the calendar and give it to someone on your crew.</p></a></li>
+          <li data-k="rain weather forecast reschedule move day"><a class="glass help-card" href="/help/move-a-rain-day"><h3>Move a rain day</h3><p>Move a whole day of jobs at once, with each customer’s text already written.</p></a></li>
+          <li data-k="recurring regulars plan weekly monthly seasonal repeat"><a class="glass help-card" href="/help/regular-customers"><h3>Regular customers</h3><p>Put a customer on a plan — every two weeks, monthly, seasonal — and book each visit in one tap.</p></a></li>
+          <li data-k="photos pictures before after signature sign off checklist"><a class="glass help-card" href="/help/photos-and-sign-off"><h3>Job photos and sign-off</h3><p>Before-and-after photos on the job, and the customer’s signature when it’s done.</p></a></li>
         </ul>
       </div>
       <div class="help-group">
         <h2 class="kicker">Getting paid</h2>
         <ul class="help-cards">
-          <li><a class="glass help-card" href="/help/send-an-invoice"><h3>Send an invoice</h3><p>Marking a job done makes the invoice; send it by text or email.</p></a></li>
-          <li><a class="glass help-card" href="/help/record-a-payment"><h3>Record a payment</h3><p>Mark an invoice paid by e-transfer, cash, cheque or card — and match a pile of e-transfers at once.</p></a></li>
+          <li data-k="invoice bill send done tax hst gst"><a class="glass help-card" href="/help/send-an-invoice"><h3>Send an invoice</h3><p>Marking a job done makes the invoice; send it by text or email.</p></a></li>
+          <li data-k="payment paid e-transfer etransfer interac cash cheque card match deposit"><a class="glass help-card" href="/help/record-a-payment"><h3>Record a payment</h3><p>Mark an invoice paid by e-transfer, cash, cheque or card — and match a pile of e-transfers at once.</p></a></li>
         </ul>
       </div>
       <div class="help-group">
         <h2 class="kicker">Your crew</h2>
         <ul class="help-cards">
-          <li><a class="glass help-card" href="/help/add-your-crew"><h3>Add your crew</h3><p>Give each person their own sign-in — no shared password — and set how they’re paid.</p></a></li>
-          <li><a class="glass help-card" href="/help/home-screen"><h3>Put it on your home screen</h3><p>CrewDocket opens full-screen from an icon, like any other app — nothing to download from a store.</p></a></li>
-          <li><a class="glass help-card" href="/help/calendar-sync"><h3>Jobs in your phone’s calendar</h3><p>Every job in Google, Apple or Outlook Calendar — each crew member sees just theirs.</p></a></li>
+          <li data-k="crew employees helpers staff pay wages share hourly cash invite sign-in payday owe"><a class="glass help-card" href="/help/add-your-crew"><h3>Add your crew</h3><p>Give each person their own sign-in — no shared password — and set how they’re paid.</p></a></li>
+          <li data-k="install app home screen iphone android download"><a class="glass help-card" href="/help/home-screen"><h3>Put it on your home screen</h3><p>CrewDocket opens full-screen from an icon, like any other app — nothing to download from a store.</p></a></li>
+          <li data-k="google apple outlook ical calendar sync"><a class="glass help-card" href="/help/calendar-sync"><h3>Jobs in your phone’s calendar</h3><p>Every job in Google, Apple or Outlook Calendar — each crew member sees just theirs.</p></a></li>
         </ul>
       </div>
       <div class="help-group">
         <h2 class="kicker">Customers</h2>
         <ul class="help-cards">
-          <li><a class="glass help-card" href="/help/customer-page"><h3>Your customer’s own page</h3><p>One link with their visits, bills and quotes — where they can ask for another day or book again.</p></a></li>
-          <li><a class="glass help-card" href="/help/request-form"><h3>Take requests online</h3><p>A request form for your website, Google profile and Facebook — every request lands in Leads.</p></a></li>
-          <li><a class="glass help-card" href="/help/referrals"><h3>Customers who send you work</h3><p>Give every customer a link to send a friend, and get reminded to thank them.</p></a></li>
+          <li data-k="customer portal page link reschedule book again"><a class="glass help-card" href="/help/customer-page"><h3>Your customer’s own page</h3><p>One link with their visits, bills and quotes — where they can ask for another day or book again.</p></a></li>
+          <li data-k="request form website facebook leads booking online estimate"><a class="glass help-card" href="/help/request-form"><h3>Take requests online</h3><p>A request form for your website, Google profile and Facebook — every request lands in Leads.</p></a></li>
+          <li data-k="referrals friends word of mouth refer"><a class="glass help-card" href="/help/referrals"><h3>Customers who send you work</h3><p>Give every customer a link to send a friend, and get reminded to thank them.</p></a></li>
         </ul>
       </div>
       <div class="help-group">
         <h2 class="kicker">Your books</h2>
         <ul class="help-cards">
-          <li><a class="glass help-card" href="/help/expenses-and-profit"><h3>Expenses and profit</h3><p>Log fuel, materials and dump fees; see what’s left after the crew and costs.</p></a></li>
-          <li><a class="glass help-card" href="/help/sales-tax"><h3>Sales tax at filing time</h3><p>The tax you charged, the tax you paid on expenses, and the CSV for your bookkeeper.</p></a></li>
-          <li><a class="glass help-card" href="/help/keep-a-copy"><h3>Keep a copy of your records</h3><p>Save your clients, jobs, quotes, invoices and settings to your own device.</p></a></li>
+          <li data-k="expenses profit fuel gas materials receipts margin p&l"><a class="glass help-card" href="/help/expenses-and-profit"><h3>Expenses and profit</h3><p>Log fuel, materials and dump fees; see what’s left after the crew and costs.</p></a></li>
+          <li data-k="sales tax hst gst qst pst filing quarter accountant cra"><a class="glass help-card" href="/help/sales-tax"><h3>Sales tax at filing time</h3><p>The tax you charged, the tax you paid on expenses, and the CSV for your bookkeeper.</p></a></li>
+          <li data-k="backup export download data copy"><a class="glass help-card" href="/help/keep-a-copy"><h3>Keep a copy of your records</h3><p>Save your clients, jobs, quotes, invoices and settings to your own device.</p></a></li>
         </ul>
       </div>
       <p class="help-find">On a phone, <b>Home</b>, <b>Calendar</b>, <b>Jobs</b>, <b>Money</b> and <b>Comms</b> are along the bottom. Clients, Quotes, Leads, Crew, Profit and Settings are under your initials at the top right. On a computer they’re all in the menu on the left.</p>
@@ -119,6 +126,7 @@
       </div>
     </div>
   </section>
+  <script src="/js/help-search.js?v=bf1d3de4da" defer></script>
 </main>
 
 <footer class="site-foot">
