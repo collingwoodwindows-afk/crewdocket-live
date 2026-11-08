@@ -817,3 +817,11 @@ table.rates td:first-child { color: var(--ink); font-weight: 500; }
   .st-paid .paid-card { width: 64%; }
   .st-paid .pay-card { position: absolute; right: 0; top: 150px; width: 50%; margin: 0; z-index: 2; }
 }
+
+#cost .rates-wrap { margin-top: 32px; }
+#cost table.rates td.num { color: var(--ink); font-weight: 600; }
+.cost-note { margin-top: 16px; max-width: 46em; font-size: 14.5px; line-height: 1.6; color: var(--ink-3); }
+.cost-note b { color: var(--ink-2); font-weight: 600; }
+.cost-note a { color: var(--ink-2); text-underline-offset: 3px; }
+@media (max-width: 640px) { #cost table.rates th:nth-child(3), #cost table.rates td:nth-child(3) { display: table-cell; } }
+.rates-wrap > table.rates { margin: 0; }
