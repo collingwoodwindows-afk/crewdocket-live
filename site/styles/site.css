@@ -781,3 +781,13 @@ table.rates td:first-child { color: var(--ink); font-weight: 500; }
 /* The film further down a page (trade pages): centred heading above it. */
 .tour .head { margin: 0 auto; text-align: center; }
 .tour .film { margin-top: 44px; }
+
+/* Help guides: the real screen beside the steps (sticky on desktop, after the steps on phones). */
+.help-body:has(> .help-shot) { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr) 290px; column-gap: 80px; align-items: start; }
+.help-body:has(> .help-shot) > * { grid-column: 1; }
+.help-body > .help-shot { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 100px; margin: 0; }
+.help-shot figcaption { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); text-align: center; }
+@media (max-width: 960px) {
+  .help-body:has(> .help-shot) { grid-template-columns: minmax(0, 1fr); }
+  .help-body > .help-shot { grid-column: 1; grid-row: auto; position: static; width: min(280px, 74%); margin: 36px auto 4px; }
+}
