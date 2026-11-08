@@ -82,7 +82,7 @@ const Panel: React.FC<{ src: string; width: number; pad?: number; minH?: number 
 
 // A crop of the 2880-wide dashboard: the money and the week, at a size you can read on a phone.
 const DashCrop: React.FC<{ width: number }> = ({ width }) => {
-  const x = 540, y = 170, w = 1514, h = 920, s = width / w;
+  const x = 540, y = 170, w = 1300, h = 1080, s = width / w;
   return (
     <div style={{ width, height: h * s, borderRadius: 26, overflow: "hidden", background: "#09090b", boxShadow: "0 0 0 1.5px rgba(255,255,255,.12), 0 60px 120px -40px #000, 0 40px 120px -50px rgba(59,130,246,.35)" }}>
       <Img src={staticFile("dashboard.webp")} style={{ width: 2880 * s, maxWidth: "none", display: "block", marginLeft: -x * s, marginTop: -y * s }} />
@@ -136,11 +136,11 @@ const beats: Beat[] = [
     kicker: "Your day", head: ["The whole office,", "on one screen."],
     wide: <>
       <In from="right" dist={200} style={{ left: 820, top: 150 }}><Window src="dashboard.webp" width={1340} zoom={[1, 1.05]} origin="0% 25%" /></In>
-      <In delay={26} style={{ left: 700, top: 1010 }}><Alert width={520} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
+      <In delay={26} style={{ left: 1430, top: 262 }}><Alert width={500} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
     </>,
     tall: <>
       <In style={{ left: 60, top: 410 }}><DashCrop width={960} /></In>
-      <In delay={26} style={{ left: 110, top: 1040 }}><Alert width={860} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
+      <In delay={26} style={{ left: 450, top: 505 }}><Alert width={600} title="Quote #1006 accepted" text="Marguerite Han · $689.30" /></In>
     </>,
   },
   {
