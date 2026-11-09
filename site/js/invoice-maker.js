@@ -56,13 +56,15 @@
     var prov = $('iv-prov'), pstRow = $('iv-pst-row'), pst = $('iv-pst'), notax = $('iv-notax');
     var logo = '';
 
+    var lineSeq = 0;
     function lineRow(l) {
+      var n = ++lineSeq;
       var row = document.createElement('div');
       row.className = 'inv-line';
       row.innerHTML =
-        '<div class="calc-field inv-desc"><label>What</label><input type="text" autocomplete="off" data-k="desc"></div>' +
-        '<div class="calc-field inv-qty"><label>Qty</label><input type="text" inputmode="decimal" autocomplete="off" data-k="qty"></div>' +
-        '<div class="calc-field inv-price"><label>Price ($)</label><input type="text" inputmode="decimal" autocomplete="off" data-k="price"></div>' +
+        '<div class="calc-field inv-desc"><label for="iv-l' + n + '-d">What</label><input id="iv-l' + n + '-d" type="text" autocomplete="off" data-k="desc"></div>' +
+        '<div class="calc-field inv-qty"><label for="iv-l' + n + '-q">Qty</label><input id="iv-l' + n + '-q" type="text" inputmode="decimal" autocomplete="off" data-k="qty"></div>' +
+        '<div class="calc-field inv-price"><label for="iv-l' + n + '-p">Price ($)</label><input id="iv-l' + n + '-p" type="text" inputmode="decimal" autocomplete="off" data-k="price"></div>' +
         '<button type="button" class="inv-x" aria-label="Remove this line">×</button>';
       row.querySelector('[data-k="desc"]').value = l.desc || '';
       row.querySelector('[data-k="qty"]').value = l.qty == null ? '1' : l.qty;

@@ -45,7 +45,7 @@
       var accent = /^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#2563eb';
       var html =
         '<div class="nc-top"><b>' + (esc(s.biz) || 'Your business') + '</b>' + (s.service ? '<span>' + esc(s.service) + '</span>' : '') + '</div>' +
-        '<h3 class="nc-h">' + head + '</h3>' +
+        '<h2 class="nc-h">' + head + '</h2>' +
         (s.offer ? '<p class="nc-offer">' + esc(s.offer) + '</p>' : '') +
         '<div class="nc-foot">' +
           (qr ? '<div class="nc-qrbox">' + qr + '<span>Scan for a price</span></div>' : '') +

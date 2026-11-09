@@ -85,14 +85,14 @@
         '<header class="qp-head"><span class="ip-logo" aria-hidden="true">' + esc(ini) + '</span><div class="ip-biz"><b>' + (esc(s.biz) || 'Your business') + '</b>' + (s.phone ? '<span>' + esc(s.phone) + '</span>' : '') + '</div>' +
           '<div class="ip-no"><span>Quote</span><b>#' + (esc(s.no) || '1') + '</b></div></header>' +
         '<div class="qp-for"><span>For ' + (esc(s.cust) || 'your customer') + (s['cust-addr'] ? ' · ' + esc(s['cust-addr']) : '') + '</span>' + (until ? '<em>Good until ' + esc(until) + '</em>' : '') + '</div>' +
-        '<h3 class="qp-h">Pick what suits you</h3>' +
+        '<h2 class="qp-h">Pick what suits you</h2>' +
         '<div class="qp-pkgs" role="radiogroup" aria-label="Packages">' + pkgs.map(function (k) {
           var inc = String(k.inc || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
           return '<button type="button" role="radio" class="qp-pkg' + (k.i === pick ? ' on' : '') + '" aria-checked="' + (k.i === pick) + '" data-pick="' + k.i + '">' +
             '<span class="qp-pkg-top"><b>' + (esc(k.name) || 'Package') + '</b><i>' + money(num(k.price)) + '</i></span>' +
             (inc.length ? '<ul>' + inc.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') + '</button>';
         }).join('') + '</div>' +
-        (extras.length ? '<h3 class="qp-h">Add anything?</h3><div class="qp-extras">' + extras.map(function (x) {
+        (extras.length ? '<h2 class="qp-h">Add anything?</h2><div class="qp-extras">' + extras.map(function (x) {
           return '<label class="qp-extra"><input type="checkbox" data-x="' + x.i + '"' + (chosen[x.i] ? ' checked' : '') + '><span>' + (esc(x.name) || 'Extra') + '</span><i>+' + money(num(x.price)) + '</i></label>';
         }).join('') + '</div>' : '') +
         '<table class="ip-sum qp-sum"><tbody><tr><td>' + (cur ? esc(cur.name) || 'Package' : 'Package') + (extras.some(function (x) { return chosen[x.i]; }) ? ' + extras' : '') + '</td><td>' + money(t.sub) + '</td></tr>' +
