@@ -104,3 +104,38 @@
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   [].forEach.call(document.querySelectorAll('video[autoplay]'), function (v) { v.removeAttribute('autoplay'); v.pause(); });
 })();
+
+// One profile across the free tools. What someone types into a tool (business name,
+// trade) is kept on this device only, and every "Start free" link carries it into
+// sign-up, which fills in the business name and skips the trade step.
+// window.CDProfile.set({ biz, trade }) is called by the tools.
+(function () {
+  var KEY = 'cd-profile';
+  var TRADES = ['window-cleaning', 'pressure-washing', 'gutters', 'landscaping', 'snow-removal', 'holiday-lighting', 'painting', 'pools', 'property-maintenance'];
+  function get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } }
+  function decorate() {
+    var p = get();
+    var biz = String(p.biz || '').trim().slice(0, 80);
+    var trade = TRADES.indexOf(p.trade) !== -1 ? p.trade : '';
+    [].forEach.call(document.querySelectorAll('a[href*="app.crewdocket.com/#/signup"]'), function (a) {
+      if (!a.dataset.base) a.dataset.base = a.getAttribute('href');
+      var base = a.dataset.base, q = base.indexOf('?');
+      var params = new URLSearchParams(q === -1 ? '' : base.slice(q + 1));
+      var from = params.get('ref') || '';
+      // Keep where they came from, but say which trade so sign-up can skip that step.
+      if (trade && !/^site-trade-/.test(from)) { params.set('ref', 'site-trade-' + trade); if (from) params.set('utm_source', from); }
+      if (biz) params.set('biz', biz); else params.delete('biz');
+      a.setAttribute('href', (q === -1 ? base : base.slice(0, q)) + '?' + params.toString());
+    });
+  }
+  function set(o) {
+    var p = get();
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) p[k] = o[k];
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* not remembered; links still work */ }
+    decorate();
+  }
+  window.CDProfile = { get: get, set: set, trades: TRADES };
+  var here = document.body && document.body.getAttribute('data-trade');
+  if (here && TRADES.indexOf(here) !== -1) set({ trade: here });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorate); else decorate();
+})();
