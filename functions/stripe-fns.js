@@ -50,6 +50,14 @@ function stripe() {
   return createStripe({ secretKey: String(STRIPE_SECRET_KEY.value() || '').trim(), apiBase: STRIPE_API_BASE.value() });
 }
 const feePct = () => { const n = Number(PLATFORM_FEE_PCT.value()); return Number.isFinite(n) && n >= 0 && n <= 10 ? n : 1; };
+// Plans on: Pro businesses pay the lower card fee (lib/plan.js cardFeePct).
+const PLANS_ON = defineString('PLANS_ON', { default: 'false' });
+async function feeFor(org) {
+  if (String(PLANS_ON.value()) !== 'true') return feePct();
+  const PL = require('./lib/plan.js');
+  const billing = (await db().doc(`billing/${org}`).get()).data() || null;
+  return PL.cardFeePct(PL.planState(billing), feePct());
+}
 
 /** Write the account's state where the app reads it (settings.payments.card). */
 async function publishState(org, accountId, state) {
@@ -139,7 +147,7 @@ exports.stripeCreatePaymentLink = onRequest({ secrets: [STRIPE_SECRET_KEY], invo
     const price = await sp.createPrice(acct.accountId, { cents, name: String(label || `Invoice #${invoiceId}`).slice(0, 250) });
     const params = {
       line_items: [{ price: price.id, quantity: 1 }],
-      application_fee_amount: S.platformFeeCents(cents, { pct: feePct() }),
+      application_fee_amount: S.platformFeeCents(cents, { pct: await feeFor(me.org) }),
       metadata: { org: me.org, invoiceId: String(invoiceId), clientName: String(clientName || '').slice(0, 100) },
       after_completion: { type: 'hosted_confirmation', hosted_confirmation: { custom_message: `Payment received — thank you!${bizName ? ' ' + bizName : ''}` } },
       // One link, one payment: Stripe refuses a second checkout on it.

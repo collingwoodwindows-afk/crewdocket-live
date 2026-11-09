@@ -37,6 +37,11 @@ const TWILIO_MASTER_SID = defineSecret('TWILIO_MASTER_SID');
 const TWILIO_MASTER_TOKEN = defineSecret('TWILIO_MASTER_TOKEN');
 const TWILIO_API_BASE = defineString('TWILIO_API_BASE', { default: 'https://api.twilio.com' });
 const TEXTING_OPEN = defineString('TEXTING_OPEN', { default: 'false' });
+// Plans (lib/plan.js). Off until 'true': then any owner can claim a number,
+// which starts a 14-day trial, and sending is metered by plan. Businesses the
+// team allowed by hand are never metered.
+const PLANS_ON = defineString('PLANS_ON', { default: 'false' });
+const PL = require('./lib/plan.js');
 // Where Twilio reaches our webhooks. Blank means this project's own functions
 // host; the emulator sets it (functions/.env.demo-crewdocket).
 const PUBLIC_FN_BASE = defineString('PUBLIC_FN_BASE', { default: '' });
@@ -95,8 +100,10 @@ function requireManager(me) {
 }
 // Open to every business (TEXTING_OPEN), or to this one because the team
 // allowed it from the platform console (lib/texting.js textingAccess).
+const plansOn = () => String(PLANS_ON.value()) === 'true';
+const billingRef = (org) => db().doc(`billing/${org}`);
 function accessFor(acct) {
-  return T.textingAccess({ open: String(TEXTING_OPEN.value()) === 'true', configured: configured(), acct });
+  return T.textingAccess({ open: String(TEXTING_OPEN.value()) === 'true' || plansOn(), configured: configured(), acct });
 }
 async function requireOpen(org) {
   const acct = (await accountRef(org).get()).data() || {};
@@ -197,6 +204,11 @@ exports.textingClaimNumber = onCall({ secrets: SECRETS }, async (request) => {
     claimedAt: now, claimedBy: me.uid, pendingNumber: FieldValue.delete(), pendingAt: FieldValue.delete()
   }, { merge: true });
   batch.update(db().doc(`orgs/${me.org}/meta/shared`), { 'settings.texting': { number, status: 'active' } });
+  // Plans on: the first number starts the Pro trial (once per business).
+  if (plansOn() && existing.allowed !== true) {
+    const trial = PL.trialStartPatch((await billingRef(me.org).get()).data() || null);
+    if (trial) batch.set(billingRef(me.org), trial, { merge: true });
+  }
   await batch.commit();
   logger.info('textingClaimNumber: number live', { org: me.org, tail: T.phoneTail(number) });
   return { ok: true, number };
@@ -235,6 +247,19 @@ exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (r
     if (!to || !text) return res.status(400).json({ ok: false, error: 'Missing toPhone or body' });
     if (text.length > 1600) return res.status(400).json({ ok: false, error: 'Body too long (max 1600 chars)' });
     const threadId = T.threadIdForPhone(to);
+
+    // Plans on: the monthly allowance for this business's plan (lib/plan.js).
+    // Checked before the send; the counter is bumped after it, from Twilio's
+    // own segment count.
+    if (plansOn() && acct.allowed !== true) {
+      const mk = T.monthKey();
+      const [bSnap, uSnap] = await Promise.all([billingRef(me.org).get(), db().doc(`orgs/${me.org}/usage/${mk}`).get()]);
+      const billing = bSnap.data() || null;
+      const gate = PL.sendAllowed({ state: PL.planState(billing), billing, usage: uSnap.data() || null, monthKey: mk, body: text });
+      if (!gate.allowed) {
+        return res.status(402).json({ ok: false, error: gate.reason, code: gate.reason, used: gate.used, allowance: gate.allowance });
+      }
+    }
 
     // Opted out on this thread: refused here as well as in the app, with the
     // code the carrier itself would answer (21610).
@@ -444,6 +469,11 @@ exports.twilioInbound = onRequest({ secrets: [...SECRETS, ...PUSH_SECRETS], invo
         });
       }
       tx.set(tRef, upd, { merge: true });
+      // Twilio charges for received texts too: count them where plans meter.
+      tx.set(db().doc(`orgs/${org}/usage/${T.monthKey()}`), {
+        textsIn: FieldValue.increment(1), segmentsIn: FieldValue.increment(Math.max(1, parseInt(p.NumSegments || '1', 10) || 1)),
+        at: now
+      }, { merge: true });
       tx.set(msgRef, {
         org, direction: 'in', body, mediaCount, mediaUrls,
         twilioSid: sid || null, from, to, ts: now, status: 'received'

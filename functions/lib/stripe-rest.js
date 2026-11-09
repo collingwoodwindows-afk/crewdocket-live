@@ -70,7 +70,13 @@ function createStripe({ secretKey, apiBase = 'https://api.stripe.com', fetchImpl
       currency, unit_amount: cents, product_data: { name: String(name).slice(0, 250) }
     }, { account }),
     createPaymentLink: (account, params, idempotencyKey) => call('POST', '/payment_links', params, { account, idempotencyKey }),
-    deactivatePaymentLink: (account, id) => call('POST', `/payment_links/${encodeURIComponent(id)}`, { active: false }, { account })
+    deactivatePaymentLink: (account, id) => call('POST', `/payment_links/${encodeURIComponent(id)}`, { active: false }, { account }),
+    // CrewDocket's own billing (the platform account, no Stripe-Account header).
+    /** A Checkout page: a Pro subscription, or a one-time text pack. */
+    createCheckoutSession: (params, idempotencyKey) => call('POST', '/checkout/sessions', params, { idempotencyKey }),
+    /** The Stripe-hosted page where an owner changes card, plan or cancels. */
+    createPortalSession: ({ customer, returnUrl }) => call('POST', '/billing_portal/sessions', { customer, return_url: returnUrl }),
+    getSubscription: (id) => call('GET', `/subscriptions/${encodeURIComponent(id)}`)
   };
 }
 
