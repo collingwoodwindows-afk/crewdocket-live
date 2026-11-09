@@ -127,7 +127,30 @@
       if (biz) params.set('biz', biz); else params.delete('biz');
       a.setAttribute('href', (q === -1 ? base : base.slice(0, q)) + '?' + params.toString());
     });
+    // The sample business opens with their name on it.
+    [].forEach.call(document.querySelectorAll('a[href^="https://crewdocket-demo.web.app"]'), function (a) {
+      a.setAttribute('href', 'https://crewdocket-demo.web.app/' + (biz ? '?biz=' + encodeURIComponent(biz) : ''));
+    });
   }
+  // No name yet? Ask once, optionally, before opening the sample business.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="https://crewdocket-demo.web.app"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (String(get().biz || '').trim() || get().demoAsked) return;
+    var dlg = document.getElementById('demo-name');
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    e.preventDefault();
+    dlg.showModal();
+    var input = dlg.querySelector('input');
+    setTimeout(function () { input.focus(); }, 30);
+    dlg.onclose = function () {
+      var go = dlg.returnValue;
+      if (go !== 'open' && go !== 'skip') return;
+      set({ demoAsked: true });
+      if (go === 'open' && input.value.trim()) set({ biz: input.value.trim().slice(0, 60) });
+      window.location.href = a.getAttribute('href');
+    };
+  });
   function set(o) {
     var p = get();
     for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) p[k] = o[k];
@@ -135,6 +158,15 @@
     decorate();
   }
   window.CDProfile = { get: get, set: set, trades: TRADES };
+  if (!document.getElementById('demo-name') && document.querySelector('a[href^="https://crewdocket-demo.web.app"]')) {
+    var d = document.createElement('dialog');
+    d.id = 'demo-name'; d.className = 'demo-name'; d.setAttribute('aria-labelledby', 'demo-name-h');
+    d.innerHTML = '<form method="dialog"><h2 id="demo-name-h">See it as your business</h2>' +
+      '<p>Put your business name on the sample and every quote, invoice and text in it will carry it. Nothing is saved or sent.</p>' +
+      '<label for="demo-name-in">Business name <span>optional</span></label><input id="demo-name-in" type="text" autocomplete="organization" maxlength="60" placeholder="e.g. Northshore Eaves &amp; Gutters">' +
+      '<div class="demo-name-row"><button class="btn btn-primary btn-sm" value="open">Open the sample</button><button class="btn btn-glass btn-sm" value="skip">Skip</button></div></form>';
+    document.body.appendChild(d);
+  }
   var here = document.body && document.body.getAttribute('data-trade');
   if (here && TRADES.indexOf(here) !== -1) set({ trade: here });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorate); else decorate();
