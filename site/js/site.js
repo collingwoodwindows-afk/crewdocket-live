@@ -113,6 +113,11 @@
   var KEY = 'cd-profile';
   var TRADES = ['window-cleaning', 'pressure-washing', 'gutters', 'landscaping', 'snow-removal', 'holiday-lighting', 'painting', 'pools', 'property-maintenance'];
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } }
+  function b64url(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
   function decorate() {
     var p = get();
     var biz = String(p.biz || '').trim().slice(0, 80);
@@ -125,6 +130,8 @@
       // Keep where they came from, but say which trade so sign-up can skip that step.
       if (trade && !/^site-trade-/.test(from)) { params.set('ref', 'site-trade-' + trade); if (from) params.set('utm_source', from); }
       if (biz) params.set('biz', biz); else params.delete('biz');
+      // Work they made in a free tool rides along; sign-up turns it into their first customer and job.
+      if (p.starter && p.starterAt && Date.now() - p.starterAt < 7 * 864e5) params.set('starter', b64url(JSON.stringify(p.starter))); else params.delete('starter');
       a.setAttribute('href', (q === -1 ? base : base.slice(0, q)) + '?' + params.toString());
     });
     // The sample business opens with their name on it.

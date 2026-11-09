@@ -104,6 +104,26 @@
       (s.lines && s.lines.length ? s.lines : EXAMPLE_LINES).forEach(lineRow);
     }
 
+    // Their own customer and work (never the example) become their first job if they sign up.
+    var EXAMPLE_CUSTOMER = 'Rosalie Mbeki';
+    function handOff(st, t) {
+      var name = String(st.cust || '').trim();
+      var lines = st.lines.filter(function (l) { return (l.desc || '').trim() && isFinite(num(l.price)); });
+      var up = document.querySelector('.inv-upsell p');
+      if (!window.CDProfile || !name || name === EXAMPLE_CUSTOMER || !lines.length) {
+        if (up && up.dataset.base) up.innerHTML = up.dataset.base;
+        return;
+      }
+      var first = lines[0].desc.trim();
+      var service = (lines.length > 1 ? first + ' and ' + (lines.length - 1) + ' more' : first).slice(0, 120);
+      var notes = lines.map(function (l) { var q = num(l.qty), p = num(l.price); return (q !== 1 ? l.qty + ' × ' : '') + l.desc.trim() + ' — ' + money(round(q * p)); }).join('\n');
+      window.CDProfile.set({ starter: { client: { name: name.slice(0, 80), address: String(st['cust-addr'] || '').trim().slice(0, 140) }, work: { service: service, total: t.sub, notes: notes.slice(0, 1000) } }, starterAt: Date.now() });
+      if (up) {
+        if (!up.dataset.base) up.dataset.base = up.innerHTML;
+        up.innerHTML = '<b>Send it as a link instead.</b> Start free and ' + esc(name) + ' and this job are already in your account, one tap from a real invoice they open on their phone.';
+      }
+    }
+
     function render() {
       var s = state();
       var t = totals(s.lines.filter(function (l) { return l.desc || l.price; }), parts());
@@ -138,6 +158,7 @@
         (s.etr ? '<div class="ip-pay"><span>How to pay</span><b>Interac e-Transfer to ' + esc(s.etr) + '</b><em>Put invoice #' + (esc(s.no) || '1') + ' in the message.</em></div>' : '') +
         (s.note ? '<p class="ip-note">' + esc(s.note) + '</p>' : '');
       var jt = $('iv-jump-t'); if (jt) jt.textContent = money(t.total);
+      handOff(s, t);
       document.title = (s.no ? 'Invoice ' + s.no + (s.cust ? ' — ' + s.cust : '') + ' | ' : '') + 'Free invoice maker | CrewDocket';
       save(s);
     }

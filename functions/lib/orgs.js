@@ -74,6 +74,9 @@ function validateSignup(body) {
   // Where they came from (app/src/lib/signupSource.js). Short tags only;
   // anything else is dropped rather than refused — it never blocks a signup.
   const source = cleanSource(b.source);
+  // What they already made in a free tool on crewdocket.com: a customer and
+  // the work. Optional; anything malformed is dropped, never refused.
+  const starter = cleanStarter(b.starter);
 
   if (!businessName || businessName.length < 2) return { error: 'invalid-name', field: 'business-name' };
   if (!isValidEmail(email)) return { error: 'invalid-email', field: 'email' };
@@ -83,7 +86,60 @@ function validateSignup(body) {
   const key = keyFor(ownerName);
   if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-owner-name', field: 'owner-name' };
 
-  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone, timeZone, source } };
+  return { value: { businessName, email, password, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone, timeZone, source, starter } };
+}
+
+/**
+ * A free-tool hand-off: { client: { name, address?, phone?, email? }, work: { service, total, notes? } }.
+ * @returns {object|null} the cleaned starter, or null
+ */
+function cleanStarter(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const c = raw.client && typeof raw.client === 'object' ? raw.client : {};
+  const w = raw.work && typeof raw.work === 'object' ? raw.work : {};
+  const name = cleanText(c.name, 80);
+  if (!name || name.length < 2) return null;
+  const total = Math.round(Number(w.total) * 100) / 100;
+  const client = { name, address: cleanText(c.address, 140), phone: cleanText(c.phone, 30), email: isValidEmail(normalizeEmail(c.email)) ? normalizeEmail(c.email) : '' };
+  const service = cleanText(w.service, 120);
+  const work = service && Number.isFinite(total) && total >= 0 && total <= 100000
+    ? { service, total, notes: String(w.notes == null ? '' : w.notes).replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').trim().slice(0, 1000) }
+    : null;
+  return { client, work };
+}
+
+/** +1XXXXXXXXXX the way the app derives a client's _phone (app store.svelte Sn). */
+function phoneKey(raw) {
+  const n = String(raw || '').replace(/\D/g, '');
+  if (!n) return '';
+  return n.length === 10 ? '+1' + n : '+' + n;
+}
+
+/** The starter's customer and finished job, as the app's own rows (shapes from its seed). */
+function starterWrites(orgId, starter, { now = Date.now(), ownerName = '' } = {}) {
+  if (!starter || !starter.client) return [];
+  const at = new Date(now).toISOString();
+  const day = at.slice(0, 10);
+  const c = starter.client;
+  const pk = phoneKey(c.phone);
+  const client = {
+    id: 1, name: c.name, phone: c.phone || '', phoneE164: pk, email: c.email || '', address: c.address || '',
+    service: starter.work ? starter.work.service : '', type: 'one-time', soldBy: 'admin',
+    notes: 'Added from the free invoice maker on crewdocket.com.', total: 0,
+    lastServiceDate: null, lastInvoiceNum: null, lastInvoicePayStatus: null, lastInvoicePayMethod: null, createdAt: at,
+    ...(pk ? { _phone: pk } : {})
+  };
+  const writes = [[`orgs/${orgId}/clients/1`, client]];
+  if (starter.work) {
+    const who = ownerName || 'Setup';
+    writes.push([`orgs/${orgId}/jobs/1`, {
+      id: 1, clientId: 1, date: day, time: '09:00', dur: 2, durMin: 120, service: starter.work.service, cleaner: '',
+      total: starter.work.total, status: 'done', soldBy: 'admin', payStatus: 'unpaid', payMethod: null, paid: false, paidAt: null,
+      cashCollector: null, cleanerPayout: 0, cleanerPctApplied: null, rating: 0, notes: starter.work.notes || '',
+      completionNotes: '', invoiceNum: null, sortOrder: 1, createdAt: at, createdBy: who, lastEditedAt: at, lastEditedBy: who
+    }]);
+  }
+  return writes;
 }
 
 const SOURCE_FIELDS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer'];
@@ -134,7 +190,8 @@ function planOrg({ orgId, uid, value, now = Date.now() }) {
       }],
       [`orgs/${orgId}/meta/private`, { pay: {} }],
       [`orgs/${orgId}/meta/counters`, {}],
-      [`users/${uid}`, { org: orgId, createdAt: at }]
+      [`users/${uid}`, { org: orgId, createdAt: at }],
+      ...starterWrites(orgId, value.starter, { now, ownerName })
     ],
     claims: { org: orgId, role: 'owner', key }
   };
@@ -247,6 +304,6 @@ function rateStep(state, { now = Date.now(), windowMs, max }) {
 module.exports = {
   ROLES, INVITABLE_ROLES, MIN_PW, MAX_PW, CODE_LEN, INVITE_TTL_MS, TRIAL_MS, RESERVED_KEYS,
   cleanText, normalizeEmail, isValidEmail, keyFor, nameFromEmail,
-  validateSignup, planOrg, makeCode, makeLinkToken, regionForPhone, startingRegion,
+  validateSignup, planOrg, cleanStarter, starterWrites, makeCode, makeLinkToken, regionForPhone, startingRegion,
   planInvite, withRosterEntry, checkInvite, rateStep
 };
