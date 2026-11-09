@@ -1,25 +1,25 @@
-// CrewDocket's own billing — the Pro plan and text packs, on the PLATFORM
-// Stripe account (not a business's connected account; see stripe-fns.js).
+// CrewDocket's own billing — the one paid plan (Crew), on the PLATFORM Stripe
+// account (not a business's connected account; see stripe-fns.js).
 //
-//   billingStatus     callable (any member)  the plan, trial clock and this month's texts
+//   billingStatus     callable (any member)  plan, trial clock, what's switched on, texts this month
 //   billingCheckout   callable (owner) { interval: 'month'|'year', founding?: true }
-//   billingPack       callable (owner) { pack: 'texts-500' }
-//   billingPortal     callable (owner)  Stripe's page to change card, switch or cancel
-//   billingWebhook    POST from Stripe (platform endpoint): writes billing/{org}
+//   billingPortal     callable (owner)  Stripe's page to change card, switch monthly/yearly or cancel
+//   trialExtend       callable (owner)  the one-time 30 more days, if nothing was sent yet
+//   billingWebhook    POST from Stripe (platform endpoint): writes billing/{org}, and on each
+//                     new monthly bill adds bulk-text charges and the quiet-month credit
 //
-// Rules live in lib/plan.js. Nothing is charged until Sam creates the prices
-// and sets them here. Setup (Sam, one time):
-//   1. Stripe → Products: "CrewDocket Pro" with prices in CAD: $39/month,
-//      $390/year, and $29/month (founding crews). Set their ids:
-//      PRO_PRICE_MONTH, PRO_PRICE_YEAR, FOUNDING_PRICE_MONTH (functions params).
-//   2. Settings → Billing → Customer portal: allow card updates, cancel, switching
-//      between the monthly and yearly prices.
+// Rules live in lib/plan.js. Nothing is charged until Sam creates the prices and
+// sets them here. Setup (Sam, one time):
+//   1. Stripe → Products: "CrewDocket" with CAD prices $49/month, $490/year and
+//      $29/month (founding). Set PRO_PRICE_MONTH, PRO_PRICE_YEAR, FOUNDING_PRICE_MONTH.
+//   2. Settings → Billing → Customer portal: allow card updates, cancel, and
+//      switching between the monthly and yearly prices.
 //   3. Developers → Webhooks → Add endpoint, "Events on your account":
 //      https://us-central1-crewdocket.cloudfunctions.net/billingWebhook
 //      events: checkout.session.completed, customer.subscription.created,
-//      customer.subscription.updated, customer.subscription.deleted
+//      customer.subscription.updated, customer.subscription.deleted, invoice.created
 //      firebase functions:secrets:set BILLING_WEBHOOK_SECRET  (whsec_…)
-//   4. Set PLANS_ON=true when the app's Plan screen ships, then redeploy.
+//   4. Set PLANS_ON=true when the app's plan screens ship, then redeploy.
 
 'use strict';
 
@@ -40,7 +40,7 @@ const APP_ORIGIN = defineString('APP_ORIGIN', { default: 'https://app.crewdocket
 const PRO_PRICE_MONTH = defineString('PRO_PRICE_MONTH', { default: '' });
 const PRO_PRICE_YEAR = defineString('PRO_PRICE_YEAR', { default: '' });
 const FOUNDING_PRICE_MONTH = defineString('FOUNDING_PRICE_MONTH', { default: '' });
-const FOUNDING_LIMIT = defineString('FOUNDING_LIMIT', { default: '100' });
+const FOUNDING_LIMIT = defineString('FOUNDING_LIMIT', { default: '50' });
 const PLANS_ON = defineString('PLANS_ON', { default: 'false' });
 
 const db = () => admin.firestore();
@@ -61,19 +61,28 @@ function requireOwner(request) {
 const price = (p) => { const v = String(p.value() || '').trim(); return /^price_/.test(v) ? v : ''; };
 const settingsUrl = (q) => `${String(APP_ORIGIN.value()).replace(/\/+$/, '')}/#/settings/plan${q ? '?' + q : ''}`;
 
+/** How many quotes and invoices this business has sent through CrewDocket. */
+async function sentCount(org) {
+  const [inv, q] = await Promise.all([
+    db().collection(`orgs/${org}/invoices`).where('shared', '==', true).limit(1).get(),
+    db().collection(`orgs/${org}/quotes`).where('status', 'in', ['sent', 'accepted', 'declined']).limit(1).get()
+  ]);
+  return inv.size + q.size;
+}
+
 exports.billingStatus = onCall(async (request) => {
   const me = requireMember(request);
   const mk = monthKey();
-  const [b, u] = await Promise.all([billingRef(me.org).get(), db().doc(`orgs/${me.org}/usage/${mk}`).get()]);
-  const billing = b.data() || null;
-  const state = PL.planState(billing);
+  const [o, b, u] = await Promise.all([db().doc(`orgs/${me.org}`).get(), billingRef(me.org).get(), db().doc(`orgs/${me.org}/usage/${mk}`).get()]);
+  const org = o.data() || null, billing = b.data() || null;
+  const state = PL.planState(org, billing);
   const owner = me.role === 'owner';
   return {
     ok: true, plansOn: String(PLANS_ON.value()) === 'true',
-    tier: state.tier, daysLeft: state.daysLeft, trialUsed: state.trialUsed,
-    used: PL.monthlyUsed(u.data() || null), allowance: PL.monthlyAllowance(state, billing, mk),
-    // Billing details only for the owner.
-    ...(owner && billing ? { status: billing.status || null, periodEnd: billing.periodEnd || 0, cancelAtPeriodEnd: billing.cancelAtPeriodEnd === true, founding: billing.founding === true } : {})
+    tier: state.tier, daysLeft: state.daysLeft, can: PL.entitlements(state),
+    trialExtended: !!(org && org.trialExtended),
+    textsThisMonth: PL.monthlyUsed(u.data() || null),
+    ...(owner && billing ? { status: billing.status || null, periodEnd: billing.periodEnd || 0, cancelAtPeriodEnd: billing.cancelAtPeriodEnd === true, founding: billing.founding === true, interval: billing.interval || '' } : {})
   };
 });
 
@@ -81,15 +90,15 @@ exports.billingCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (reques
   const me = requireOwner(request);
   const interval = request.data?.interval === 'year' ? 'year' : 'month';
   const wantFounding = request.data?.founding === true && interval === 'month';
-  const billing = (await billingRef(me.org).get()).data() || null;
-  if (PL.planState(billing).tier === 'pro') throw new HttpsError('already-exists', 'already-pro');
+  const [o, b] = await Promise.all([db().doc(`orgs/${me.org}`).get(), billingRef(me.org).get()]);
+  const billing = b.data() || null;
+  if (PL.planState(o.data() || null, billing).tier === 'crew') throw new HttpsError('already-exists', 'already-paid');
 
   let priceId = interval === 'year' ? price(PRO_PRICE_YEAR) : price(PRO_PRICE_MONTH);
   let founding = false;
   if (wantFounding && price(FOUNDING_PRICE_MONTH)) {
-    // The founding price is for the first FOUNDING_LIMIT businesses that subscribe on it.
     const taken = (await db().collection('billing').where('founding', '==', true).count().get()).data().count;
-    if (taken < (Number(FOUNDING_LIMIT.value()) || 100)) { priceId = price(FOUNDING_PRICE_MONTH); founding = true; }
+    if (taken < (Number(FOUNDING_LIMIT.value()) || 50)) { priceId = price(FOUNDING_PRICE_MONTH); founding = true; }
   }
   if (!priceId) throw new HttpsError('unavailable', 'not-configured');
 
@@ -99,31 +108,12 @@ exports.billingCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (reques
     client_reference_id: me.org,
     ...(billing && billing.customerId ? { customer: billing.customerId } : { customer_email: request.auth.token.email || undefined }),
     subscription_data: { metadata: { org: me.org, founding: founding ? 'true' : 'false' } },
-    metadata: { org: me.org, kind: 'pro' },
+    metadata: { org: me.org, kind: 'crew' },
     allow_promotion_codes: true,
     success_url: settingsUrl('upgraded=1'),
     cancel_url: settingsUrl()
-  }, `pro-${me.org}-${interval}-${founding ? 'f' : 's'}-${new Date().toISOString().slice(0, 13)}`);
+  }, `crew-${me.org}-${interval}-${founding ? 'f' : 's'}-${new Date().toISOString().slice(0, 13)}`);
   return { ok: true, url: session.url, founding };
-});
-
-exports.billingPack = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request) => {
-  const me = requireOwner(request);
-  const key = String(request.data?.pack || '');
-  const pack = PL.PACKS[key];
-  if (!pack) throw new HttpsError('invalid-argument', 'unknown-pack');
-  const billing = (await billingRef(me.org).get()).data() || null;
-  if (PL.planState(billing).tier !== 'pro') throw new HttpsError('failed-precondition', 'pro-only');
-  const session = await stripe().createCheckoutSession({
-    mode: 'payment',
-    line_items: [{ quantity: 1, price_data: { currency: 'cad', unit_amount: pack.cents, product_data: { name: `${pack.segments} more texts this month` } } }],
-    client_reference_id: me.org,
-    ...(billing.customerId ? { customer: billing.customerId } : {}),
-    metadata: { org: me.org, kind: 'pack', pack: key, month: monthKey() },
-    success_url: settingsUrl('pack=1'),
-    cancel_url: settingsUrl()
-  });
-  return { ok: true, url: session.url };
 });
 
 exports.billingPortal = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request) => {
@@ -133,6 +123,68 @@ exports.billingPortal = onCall({ secrets: [STRIPE_SECRET_KEY] }, async (request)
   const s = await stripe().createPortalSession({ customer: billing.customerId, returnUrl: settingsUrl() });
   return { ok: true, url: s.url };
 });
+
+exports.trialExtend = onCall(async (request) => {
+  const me = requireOwner(request);
+  const ref = db().doc(`orgs/${me.org}`);
+  const org = (await ref.get()).data() || {};
+  const r = PL.trialExtension(org, { sentCount: await sentCount(me.org) });
+  if (!r.ok) throw new HttpsError('failed-precondition', r.reason);
+  await ref.update({ trialEndsAt: r.trialEndsAt, trialExtended: true, trialExtendedAt: new Date().toISOString() });
+  return { ok: true, trialEndsAt: r.trialEndsAt };
+});
+
+/** Jobs finished between two dates (YYYY-MM-DD, end exclusive). Range on one field; status filtered here. */
+async function jobsDone(org, fromDay, toDay) {
+  const snap = await db().collection(`orgs/${org}/jobs`).where('date', '>=', fromDay).where('date', '<', toDay).get();
+  let n = 0;
+  snap.forEach((d) => { if ((d.data() || {}).status === 'done') n++; });
+  return n;
+}
+
+/** On each new subscription bill: bulk texts since the last bill, and the quiet-month credit. */
+async function adjustInvoice(inv) {
+  if (inv.status !== 'draft' || inv.billing_reason !== 'subscription_cycle') return 'skip';
+  const lines = (inv.lines && inv.lines.data) || [];
+  const planLine = lines.find((l) => l.price && l.price.recurring);
+  const meta = (planLine && planLine.metadata) || {};
+  const subMeta = (inv.subscription_details && inv.subscription_details.metadata) || {};
+  const org = ORG_RE.test(String(subMeta.org || meta.org || '')) ? (subMeta.org || meta.org) : null;
+  if (!org || !planLine) return 'no-org';
+  const st = stripe();
+  const done = [];
+
+  // Bulk texts: everything counted since the last bill, cleared in the same step.
+  const bRef = billingRef(org);
+  const bulk = await db().runTransaction(async (tx) => {
+    const b = (await tx.get(bRef)).data() || {};
+    const marked = b.lastAdjustedInvoice === inv.id;
+    const n = marked ? 0 : Math.max(0, Math.floor(Number(b.bulkUnbilled) || 0));
+    if (!marked) tx.set(bRef, { bulkUnbilled: 0, lastAdjustedInvoice: inv.id }, { merge: true });
+    return marked ? -1 : n;
+  });
+  if (bulk === -1) return 'already-adjusted';
+  if (bulk > 0) {
+    await st.createInvoiceItem({ customer: inv.customer, invoice: inv.id, currency: inv.currency || 'cad', amount: PL.bulkCents(bulk), description: `Bulk texts: ${bulk} at ${PL.BULK_CENTS_PER_SEGMENT}¢` });
+    done.push('bulk');
+  }
+
+  // Quiet month (monthly plans only): the period that just ended.
+  const interval = planLine.price.recurring.interval;
+  const start = Number(planLine.period && planLine.period.start) * 1000;
+  const end = Number(planLine.period && planLine.period.end) * 1000;
+  if (interval === 'month' && start && end) {
+    const prevStart = new Date(start - (end - start)).toISOString().slice(0, 10);
+    const prevEnd = new Date(start).toISOString().slice(0, 10);
+    const jobs = await jobsDone(org, prevStart, prevEnd);
+    const credit = PL.quietCreditCents(planLine.amount, jobs);
+    if (credit < 0) {
+      await st.createInvoiceItem({ customer: inv.customer, invoice: inv.id, currency: inv.currency || 'cad', amount: credit, description: `Quiet month: ${jobs} job${jobs === 1 ? '' : 's'} finished last month` });
+      done.push('quiet');
+    }
+  }
+  return done.join(',') || 'none';
+}
 
 exports.billingWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, BILLING_WEBHOOK_SECRET], invoker: 'public' }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).send('POST only');
@@ -158,25 +210,16 @@ exports.billingWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, BILLING_WEBHOO
       if (event.type === 'customer.subscription.deleted') patch.status = 'canceled';
       if (meta.founding === 'true') patch.founding = true;
       await billingRef(org).set({ ...patch, updatedAt: FieldValue.serverTimestamp(), lastEvent: event.id }, { merge: true });
+      // The app reads its plan from the business record (workspace plan.*).
+      await db().doc(`orgs/${org}`).set({ plan: { tier: 'crew', status: patch.status === 'canceled' ? 'canceled' : patch.status } }, { merge: true });
       logger.info('billingWebhook: plan', { org, status: patch.status });
       return res.status(200).send('subscription');
     }
-    if (event.type === 'checkout.session.completed' && meta.kind === 'pack' && obj.payment_status === 'paid') {
-      const org = ORG_RE.test(String(meta.org || '')) ? meta.org : null;
-      const pack = PL.PACKS[String(meta.pack || '')];
-      const month = /^month-\d{4}-\d{2}$/.test(String(meta.month || '')) ? meta.month : null;
-      if (!org || !pack || !month) return res.status(200).send('pack: incomplete');
-      // One credit per checkout session, however often Stripe retries.
-      const mark = db().doc(`billing/${org}/events/${obj.id}`);
-      await db().runTransaction(async (tx) => {
-        if ((await tx.get(mark)).exists) return;
-        tx.set(mark, { kind: 'pack', pack: meta.pack, month, at: FieldValue.serverTimestamp() });
-        tx.set(billingRef(org), { packs: { [month]: FieldValue.increment(pack.segments) } }, { merge: true });
-      });
-      return res.status(200).send('pack');
+    if (event.type === 'invoice.created') {
+      const r = await adjustInvoice(obj);
+      return res.status(200).send('invoice: ' + r);
     }
-    if (event.type === 'checkout.session.completed' && meta.kind === 'pro') {
-      // The subscription events carry the plan; keep the customer id early so the portal works at once.
+    if (event.type === 'checkout.session.completed' && meta.kind === 'crew') {
       const org = ORG_RE.test(String(meta.org || '')) ? meta.org : null;
       const customer = String((obj.customer && obj.customer.id) || obj.customer || '');
       if (org && customer) await billingRef(org).set({ customerId: customer }, { merge: true });

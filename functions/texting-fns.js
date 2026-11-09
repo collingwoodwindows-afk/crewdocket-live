@@ -37,9 +37,9 @@ const TWILIO_MASTER_SID = defineSecret('TWILIO_MASTER_SID');
 const TWILIO_MASTER_TOKEN = defineSecret('TWILIO_MASTER_TOKEN');
 const TWILIO_API_BASE = defineString('TWILIO_API_BASE', { default: 'https://api.twilio.com' });
 const TEXTING_OPEN = defineString('TEXTING_OPEN', { default: 'false' });
-// Plans (lib/plan.js). Off until 'true': then any owner can claim a number,
-// which starts a 14-day trial, and sending is metered by plan. Businesses the
-// team allowed by hand are never metered.
+// Plans (lib/plan.js). Off until 'true': then a business number comes with the
+// paid plan, sends are checked for fair use, and bulk (campaign) texts are
+// counted for billing. Businesses the team allowed by hand are never metered.
 const PLANS_ON = defineString('PLANS_ON', { default: 'false' });
 const PL = require('./lib/plan.js');
 // Where Twilio reaches our webhooks. Blank means this project's own functions
@@ -102,12 +102,17 @@ function requireManager(me) {
 // allowed it from the platform console (lib/texting.js textingAccess).
 const plansOn = () => String(PLANS_ON.value()) === 'true';
 const billingRef = (org) => db().doc(`billing/${org}`);
-function accessFor(acct) {
-  return T.textingAccess({ open: String(TEXTING_OPEN.value()) === 'true' || plansOn(), configured: configured(), acct });
+function accessFor(acct, paid = false) {
+  return T.textingAccess({ open: String(TEXTING_OPEN.value()) === 'true' || (plansOn() && paid), configured: configured(), acct });
+}
+async function planFor(org) {
+  const [o, b] = await Promise.all([db().doc(`orgs/${org}`).get(), billingRef(org).get()]);
+  return PL.planState(o.data() || null, b.data() || null);
 }
 async function requireOpen(org) {
   const acct = (await accountRef(org).get()).data() || {};
-  const access = accessFor(acct);
+  const paid = plansOn() ? (await planFor(org)).tier === 'crew' : false;
+  const access = accessFor(acct, paid);
   if (access.reason === 'not-configured') throw new HttpsError('unavailable', 'not-configured', { reason: 'not-configured' });
   if (access.reason === 'suspended') throw new HttpsError('failed-precondition', 'suspended', { reason: 'suspended' });
   if (!access.canClaim && access.reason !== 'active') throw new HttpsError('failed-precondition', 'not-open', { reason: 'not-open' });
@@ -204,11 +209,6 @@ exports.textingClaimNumber = onCall({ secrets: SECRETS }, async (request) => {
     claimedAt: now, claimedBy: me.uid, pendingNumber: FieldValue.delete(), pendingAt: FieldValue.delete()
   }, { merge: true });
   batch.update(db().doc(`orgs/${me.org}/meta/shared`), { 'settings.texting': { number, status: 'active' } });
-  // Plans on: the first number starts the Pro trial (once per business).
-  if (plansOn() && existing.allowed !== true) {
-    const trial = PL.trialStartPatch((await billingRef(me.org).get()).data() || null);
-    if (trial) batch.set(billingRef(me.org), trial, { merge: true });
-  }
   await batch.commit();
   logger.info('textingClaimNumber: number live', { org: me.org, tail: T.phoneTail(number) });
   return { ok: true, number };
@@ -251,14 +251,13 @@ exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (r
     // Plans on: the monthly allowance for this business's plan (lib/plan.js).
     // Checked before the send; the counter is bumped after it, from Twilio's
     // own segment count.
+    let fairUseAlert = false;
     if (plansOn() && acct.allowed !== true) {
       const mk = T.monthKey();
-      const [bSnap, uSnap] = await Promise.all([billingRef(me.org).get(), db().doc(`orgs/${me.org}/usage/${mk}`).get()]);
-      const billing = bSnap.data() || null;
-      const gate = PL.sendAllowed({ state: PL.planState(billing), billing, usage: uSnap.data() || null, monthKey: mk, body: text });
-      if (!gate.allowed) {
-        return res.status(402).json({ ok: false, error: gate.reason, code: gate.reason, used: gate.used, allowance: gate.allowance });
-      }
+      const [state, uSnap] = await Promise.all([planFor(me.org), db().doc(`orgs/${me.org}/usage/${mk}`).get()]);
+      const gate = PL.sendAllowed({ state, usage: uSnap.data() || null, body: text });
+      if (!gate.allowed) return res.status(402).json({ ok: false, error: gate.reason, code: gate.reason, used: gate.used });
+      fairUseAlert = gate.alert;
     }
 
     // Opted out on this thread: refused here as well as in the app, with the
@@ -316,7 +315,16 @@ exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (r
 
     const segments = Number(sent.num_segments) || 1;
     const monthRef = db().doc(`orgs/${me.org}/usage/${T.monthKey()}`);
-    await monthRef.set({ textsOut: FieldValue.increment(1), segmentsOut: FieldValue.increment(segments), at: FieldValue.serverTimestamp() }, { merge: true });
+    await monthRef.set({
+      textsOut: FieldValue.increment(1), segmentsOut: FieldValue.increment(segments), at: FieldValue.serverTimestamp(),
+      ...(campaignId ? { campaignSegments: FieldValue.increment(segments) } : {}),
+      ...(fairUseAlert ? { fairUseAlertAt: FieldValue.serverTimestamp() } : {})
+    }, { merge: true });
+    // Bulk sends are billed per text on the next invoice (billing-fns.js).
+    if (plansOn() && campaignId && acct.allowed !== true) {
+      await billingRef(me.org).set({ bulkUnbilled: FieldValue.increment(segments) }, { merge: true });
+    }
+    if (fairUseAlert) logger.warn('twilioSend: fair-use alert', { org: me.org });
 
     // Everything below records a text that has ALREADY left: it must not throw.
     const now = FieldValue.serverTimestamp();

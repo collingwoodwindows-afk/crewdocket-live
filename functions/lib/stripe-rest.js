@@ -76,7 +76,9 @@ function createStripe({ secretKey, apiBase = 'https://api.stripe.com', fetchImpl
     createCheckoutSession: (params, idempotencyKey) => call('POST', '/checkout/sessions', params, { idempotencyKey }),
     /** The Stripe-hosted page where an owner changes card, plan or cancels. */
     createPortalSession: ({ customer, returnUrl }) => call('POST', '/billing_portal/sessions', { customer, return_url: returnUrl }),
-    getSubscription: (id) => call('GET', `/subscriptions/${encodeURIComponent(id)}`)
+    getSubscription: (id) => call('GET', `/subscriptions/${encodeURIComponent(id)}`),
+    /** A line on a draft invoice (positive charge or negative credit, in cents). */
+    createInvoiceItem: ({ customer, invoice, currency = 'cad', amount, description }) => call('POST', '/invoiceitems', { customer, invoice, currency, amount, description })
   };
 }
 

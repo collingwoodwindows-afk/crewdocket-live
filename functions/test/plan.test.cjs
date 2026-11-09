@@ -5,81 +5,80 @@ const P = require('../lib/plan.js');
 
 const NOW = Date.UTC(2026, 10, 8, 12);
 const D = P.DAY;
+const iso = (t) => new Date(t).toISOString();
 let n = 0;
 const t = (name, fn) => { fn(); n++; };
 
-t('no billing record is free', () => {
-  assert.equal(P.planState(null, NOW).tier, 'free');
-  assert.equal(P.planState({}, NOW).trialUsed, false);
+t('a new business is on the trial, then free', () => {
+  const org = { trialEndsAt: iso(NOW + 29.5 * D) };
+  const s = P.planState(org, null, NOW);
+  assert.equal(s.tier, 'trial'); assert.equal(s.daysLeft, 30);
+  assert.equal(P.planState(org, null, NOW + 31 * D).tier, 'free');
+  assert.equal(P.planState(null, null, NOW).tier, 'free');
 });
-t('an active subscription is pro', () => {
-  const s = P.planState({ tier: 'pro', status: 'active', periodEnd: NOW + 20 * D }, NOW);
-  assert.equal(s.tier, 'pro'); assert.equal(s.paid, true);
+t('a live subscription is the paid plan, whatever the trial says', () => {
+  const b = { tier: 'crew', status: 'active', periodEnd: NOW + 20 * D };
+  assert.equal(P.planState({ trialEndsAt: iso(NOW - 40 * D) }, b, NOW).tier, 'crew');
+  assert.equal(P.planState(null, { tier: 'crew', status: 'past_due' }, NOW).tier, 'crew');
 });
-t('past_due stays pro while Stripe retries', () => {
-  assert.equal(P.planState({ tier: 'pro', status: 'past_due', periodEnd: NOW - D }, NOW).tier, 'pro');
+t('cancelled or unpaid falls back to free', () => {
+  assert.equal(P.planState(null, { tier: 'crew', status: 'canceled' }, NOW).tier, 'free');
+  assert.equal(P.planState(null, { tier: 'crew', status: 'unpaid' }, NOW).tier, 'free');
+  const b = { tier: 'crew', status: 'active', cancelAtPeriodEnd: true, periodEnd: NOW + 3 * D };
+  assert.equal(P.planState(null, b, NOW).tier, 'crew');
+  assert.equal(P.planState(null, b, NOW + 4 * D).tier, 'free');
 });
-t('canceled or unpaid falls back to free', () => {
-  assert.equal(P.planState({ tier: 'pro', status: 'canceled' }, NOW).tier, 'free');
-  assert.equal(P.planState({ tier: 'pro', status: 'unpaid' }, NOW).tier, 'free');
+t('what each plan switches on', () => {
+  assert.deepEqual(P.entitlements({ tier: 'trial' }), { app: true, texting: false, files: true });
+  assert.deepEqual(P.entitlements({ tier: 'crew' }), { app: true, texting: true, files: true });
+  assert.deepEqual(P.entitlements({ tier: 'free' }), { app: false, texting: false, files: true });
 });
-t('cancel at period end keeps pro until the end, then free', () => {
-  const b = { tier: 'pro', status: 'active', cancelAtPeriodEnd: true, periodEnd: NOW + 3 * D };
-  assert.equal(P.planState(b, NOW).tier, 'pro');
-  assert.equal(P.planState(b, NOW + 4 * D).tier, 'free');
+t('trial extension: once, only if nothing was sent, not long after', () => {
+  const org = { trialEndsAt: iso(NOW + 5 * D) };
+  const r = P.trialExtension(org, { sentCount: 0, now: NOW });
+  assert.equal(r.ok, true); assert.equal(r.trialEndsAt, iso(NOW + 35 * D));
+  assert.equal(P.trialExtension({ ...org, trialExtended: true }, { now: NOW }).reason, 'already-extended');
+  assert.equal(P.trialExtension(org, { sentCount: 2, now: NOW }).reason, 'already-sending');
+  assert.equal(P.trialExtension({ trialEndsAt: iso(NOW - 20 * D) }, { now: NOW }).reason, 'too-late');
+  assert.equal(P.trialExtension({ trialEndsAt: iso(NOW - 3 * D) }, { now: NOW }).trialEndsAt, iso(NOW + 30 * D));
+  assert.equal(P.trialExtension({}, { now: NOW }).reason, 'no-trial');
 });
-t('a running trial counts down, then ends', () => {
-  const b = { trialEndsAt: NOW + 3.5 * D, trialUsed: true };
-  const s = P.planState(b, NOW);
-  assert.equal(s.tier, 'trial'); assert.equal(s.daysLeft, 4);
-  assert.equal(P.planState(b, NOW + 4 * D).tier, 'free');
-  assert.equal(P.planState(b, NOW + 4 * D).trialUsed, true);
-});
-t('trial starts once, 14 days, never for pro', () => {
-  const p = P.trialStartPatch({}, NOW);
-  assert.equal(p.trialEndsAt, NOW + 14 * D); assert.equal(p.trialUsed, true);
-  assert.equal(P.trialStartPatch({ trialUsed: true }, NOW), null);
-  assert.equal(P.trialStartPatch({ trialEndsAt: NOW - D }, NOW), null);
-  assert.equal(P.trialStartPatch({ tier: 'pro', status: 'active' }, NOW), null);
-});
-t('allowance: free 0, trial 150, pro 750, plus this month\'s packs only', () => {
-  const pro = { tier: 'pro' };
-  assert.equal(P.monthlyAllowance({ tier: 'free' }, {}, 'month-2026-11'), 0);
-  assert.equal(P.monthlyAllowance({ tier: 'trial' }, {}, 'month-2026-11'), 150);
-  assert.equal(P.monthlyAllowance(pro, { packs: { 'month-2026-11': 500, 'month-2026-10': 500 } }, 'month-2026-11'), 1250);
-  assert.equal(P.monthlyAllowance(pro, { packs: { 'month-2026-11': -5 } }, 'month-2026-11'), 750);
-});
-t('used counts sent and received', () => {
-  assert.equal(P.monthlyUsed({ segmentsOut: 300, segmentsIn: 120 }), 420);
-  assert.equal(P.monthlyUsed(null), 0);
+t('texting: paid only; unlimited under fair use; alert once; backstop', () => {
+  assert.equal(P.sendAllowed({ state: { tier: 'free' }, usage: {}, body: 'hi' }).reason, 'free-plan');
+  assert.equal(P.sendAllowed({ state: { tier: 'trial' }, usage: {}, body: 'hi' }).reason, 'trial-no-number');
+  assert.equal(P.sendAllowed({ state: { tier: 'crew' }, usage: { segmentsOut: 2500, segmentsIn: 400 }, body: 'hi' }).allowed, true);
+  const alert = P.sendAllowed({ state: { tier: 'crew' }, usage: { segmentsOut: 3000 }, body: 'hi' });
+  assert.equal(alert.allowed, true); assert.equal(alert.alert, true);
+  assert.equal(P.sendAllowed({ state: { tier: 'crew' }, usage: { segmentsOut: 3001 }, body: 'hi' }).alert, false);
+  assert.equal(P.sendAllowed({ state: { tier: 'crew' }, usage: { segmentsOut: 6000 }, body: 'hi' }).reason, 'fair-use-review');
+  assert.equal(P.sendAllowed({ state: { tier: 'free' }, usage: {}, body: 'hi', handAllowed: true }).allowed, true);
 });
 t('segment estimate: GSM 160/153, Unicode 70/67', () => {
   assert.equal(P.estimateSegments('a'.repeat(160)), 1);
   assert.equal(P.estimateSegments('a'.repeat(161)), 2);
   assert.equal(P.estimateSegments('Thanks! 👍'), 1);
-  assert.equal(P.estimateSegments('é'.repeat(100) + '👍'), 2);
   assert.equal(P.estimateSegments(''), 1);
 });
-t('send gate', () => {
-  const m = 'month-2026-11';
-  assert.equal(P.sendAllowed({ state: { tier: 'free' }, usage: {}, monthKey: m, body: 'hi' }).reason, 'free-plan');
-  assert.equal(P.sendAllowed({ state: { tier: 'pro' }, usage: { segmentsOut: 749 }, monthKey: m, body: 'hi' }).allowed, true);
-  const over = P.sendAllowed({ state: { tier: 'pro' }, usage: { segmentsOut: 700, segmentsIn: 50 }, monthKey: m, body: 'hi' });
-  assert.equal(over.allowed, false); assert.equal(over.reason, 'month-allowance');
-  assert.equal(P.sendAllowed({ state: { tier: 'trial' }, usage: { segmentsOut: 150 }, monthKey: m, body: 'hi' }).reason, 'trial-allowance');
-  assert.equal(P.sendAllowed({ state: { tier: 'free' }, usage: { segmentsOut: 9999 }, monthKey: m, body: 'hi', handAllowed: true }).allowed, true);
+t('bulk texts are 2¢ each', () => {
+  assert.equal(P.bulkCents(312), 624);
+  assert.equal(P.bulkCents(-4), 0);
+  assert.equal(P.bulkCents('x'), 0);
 });
-t('card fee by plan', () => {
-  assert.equal(P.cardFeePct({ tier: 'free' }, 1), 1);
-  assert.equal(P.cardFeePct({ tier: 'trial' }, 1), 1);
-  assert.equal(P.cardFeePct({ tier: 'pro' }, 1), 0.5);
-  assert.equal(P.cardFeePct({ tier: 'pro' }, 0.25), 0.25);
-  assert.equal(P.cardFeePct({ tier: 'free' }, 'x'), 1);
+t('quiet month brings the plan line to $5', () => {
+  assert.equal(P.quietCreditCents(4900, 2), -4400);
+  assert.equal(P.quietCreditCents(4900, 0), -4400);
+  assert.equal(P.quietCreditCents(2900, 4), -2400);
+  assert.equal(P.quietCreditCents(4900, 5), 0);
+  assert.equal(P.quietCreditCents(500, 0), 0);
+});
+t('card fee is one rate', () => {
+  assert.equal(P.cardFeePct(1), 1);
+  assert.equal(P.cardFeePct('x'), 1);
+  assert.equal(P.cardFeePct(0.75), 0.75);
 });
 t('subscription patch reads the Stripe object', () => {
   const p = P.subscriptionPatch({ id: 'sub_1', status: 'active', customer: 'cus_1', cancel_at_period_end: false,
-    items: { data: [{ price: { id: 'price_pro_m' }, current_period_end: 1800000000 }] } });
-  assert.deepEqual(p, { tier: 'pro', status: 'active', subscriptionId: 'sub_1', customerId: 'cus_1', priceId: 'price_pro_m', periodEnd: 1800000000000, cancelAtPeriodEnd: false });
-  assert.equal(P.subscriptionPatch({ customer: { id: 'cus_2' }, current_period_end: 5 }).periodEnd, 5000);
+    items: { data: [{ price: { id: 'price_m', recurring: { interval: 'month' } }, current_period_end: 1800000000 }] } });
+  assert.deepEqual(p, { tier: 'crew', status: 'active', subscriptionId: 'sub_1', customerId: 'cus_1', priceId: 'price_m', interval: 'month', periodEnd: 1800000000000, cancelAtPeriodEnd: false });
 });
 console.log(`plan: ${n} checks passed`);

@@ -384,6 +384,6 @@ exports.mondayBrief = require('./brief-fns.js').mondayBrief;
 // CrewDocket's own plans: Pro subscriptions and text packs (billing-fns.js, lib/plan.js).
 exports.billingStatus = require('./billing-fns.js').billingStatus;
 exports.billingCheckout = require('./billing-fns.js').billingCheckout;
-exports.billingPack = require('./billing-fns.js').billingPack;
 exports.billingPortal = require('./billing-fns.js').billingPortal;
+exports.trialExtend = require('./billing-fns.js').trialExtend;
 exports.billingWebhook = require('./billing-fns.js').billingWebhook;
