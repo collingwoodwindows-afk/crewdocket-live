@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://crewdocket.com/assets/og/moving-from-jobber.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=fb67f0dc8c">
+  <link rel="stylesheet" href="/styles/site.css?v=271e34dd1e">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will my customers hear from you when I import them?","acceptedAnswer":{"@type":"Answer","text":"No. Importing makes customer records and nothing else — no texts, no emails. They hear from you when you send them something."}},{"@type":"Question","name":"Can I run both for a while?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import your customers, quote and book new work in CrewDocket, and keep your old account until you’re sure. There’s nothing to cancel on our side."}},{"@type":"Question","name":"Do my past jobs and invoices come over?","acceptedAnswer":{"@type":"Answer","text":"Your customer list does — names, phone numbers, emails, addresses and notes, plus any extra columns in your file, kept in each customer’s notes. Past jobs and invoices stay in your old account’s exports; CrewDocket starts your books from the day you move."}},{"@type":"Question","name":"What if my file has columns you don’t know?","acceptedAnswer":{"@type":"Answer","text":"They aren’t dropped: anything we can’t place goes into that customer’s notes, so nothing you kept is lost."}},{"@type":"Question","name":"What about duplicates?","acceptedAnswer":{"@type":"Answer","text":"Anyone already in CrewDocket with the same phone number or email is skipped, and duplicates inside the file are only added once. You see the list before anything is saved."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Nothing right now, and you aren’t asked for a card. Paid plans aren’t set yet; the price will be posted on crewdocket.com before it applies."}}]}</script>
   <script src="/js/site.js?v=f24ea12f12" defer></script>
 </head>
@@ -27,13 +27,29 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <header class="site-head">
   <div class="wrap">
+    <details class="menu">
+      <summary aria-label="Menu"><svg class="i-open" aria-hidden="true"><use href="#i-menu"/></svg><svg class="i-close" aria-hidden="true"><use href="#i-close"/></svg></summary>
+      <nav class="menu-panel" aria-label="Menu">
+        <a href="/#how">How it works</a>
+        <a href="/#more">Features</a>
+        <a href="/free-tools">Free tools</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/help">Help</a>
+        <a class="btn btn-primary" href="https://app.crewdocket.com/#/signup?ref=site-menu">Start free</a>
+        <a class="btn btn-glass" href="https://app.crewdocket.com/">Sign in</a>
+      </nav>
+    </details>
     <a class="brand" href="/" aria-label="CrewDocket home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="mark-sheet" d="M5 7h22M5 16h14" stroke-width="4" stroke-linecap="round"/><path class="mark-line" d="M5 25h8.5l3 3 9.5-9.5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CrewDocket</span></a>
     <nav class="nav" aria-label="Sections">
       <a href="/#how">How it works</a>
       <a href="/#more">Features</a>
+      <a href="/free-tools">Free tools</a>
       <a href="/#pricing">Pricing</a>
       <a href="/#questions">Questions</a>
     </nav>
@@ -242,6 +258,7 @@
       <nav class="foot-col" aria-label="Free tools">
         <h2>Free tools</h2>
         <ul>
+          <li><a href="/quote-maker">Quote maker</a></li>
           <li><a href="/invoice-maker">Invoice maker</a></li>
           <li><a href="/hst-gst-calculator">HST &amp; GST calculator</a></li>
           <li><a href="/job-price-calculator">Job price calculator</a></li>

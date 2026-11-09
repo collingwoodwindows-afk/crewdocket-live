@@ -36,7 +36,7 @@
 /* The paper. Light, like a real invoice, whatever the page around it. */
 .inv-paper {
   --p-ink: #111216; --p-ink-2: #5b5f69; --p-line: #e6e7ea; --p-accent: #2563eb;
-  background: #fff; color: var(--p-ink); border-radius: 14px; padding: 36px 36px 30px;
+  background: #fff; color: var(--p-ink); color-scheme: light; border-radius: 14px; padding: 36px 36px 30px;
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
   font: 400 14px/1.5 var(--sans); font-variant-numeric: tabular-nums; min-height: 560px;
 }
@@ -105,7 +105,7 @@
 @media print {
   @page { margin: 14mm; }
   html, body { background: #fff !important; }
-  .skip, .site-head, .site-foot, .hero, .inv-jump, main > section:not([aria-label="Invoice maker"]), .inv-form, .inv-tools, .inv-upsell { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(59, 130, 246, 0.08); }
+  .skip, .site-head, .site-foot, .hero, .inv-jump, main > section:not([aria-label="Invoice maker"]):not([aria-label="Quote maker"]), .inv-form, .inv-tools, .inv-upsell { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(59, 130, 246, 0.08); }
 .inv-upsell p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .inv-upsell b { color: var(--ink); font-weight: 600; }
 .inv-upsell .btn { flex: none; }
@@ -115,4 +115,44 @@
   .inv-paper { box-shadow: none; border-radius: 0; padding: 0; min-height: 0; font-size: 11pt; }
   .ip-pay { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ip-logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Quote maker (/quote-maker): the preview is the customer's side, and it's tappable. */
+.calc textarea { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--ink); font: 500 16px/1.45 var(--sans); resize: vertical; min-height: 92px; }
+.calc textarea:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 2px; }
+.qm-pkgs { display: grid; gap: 14px; }
+.qm-pkg { border: 1px solid var(--line-2); border-radius: 16px; padding: 16px; }
+.qm-tier { display: inline-block; margin-bottom: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sky); }
+.qm-xline { grid-template-columns: minmax(0, 1fr) 120px; }
+.qp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.qp-for { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 4px; padding-bottom: 16px; border-bottom: 1px solid var(--p-line); color: var(--p-ink-2); font-size: 13.5px; }
+.qp-for em { font-style: normal; }
+.qp-h { margin: 18px 0 10px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--p-ink); }
+.qp-pkgs { display: grid; gap: 10px; }
+.qp-pkg { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--p-line); cursor: pointer; transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s; }
+.qp-pkg:hover { border-color: #c9ccd3; }
+.qp-pkg:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+.qp-pkg.on { border-color: var(--p-accent); background: #f3f6fd; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+.qp-pkg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.qp-pkg-top b { font-size: 15.5px; font-weight: 600; color: var(--p-ink); }
+.qp-pkg-top i { font-style: normal; font-weight: 600; font-size: 16px; color: var(--p-ink); }
+.qp-pkg ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 3px; }
+.qp-pkg li { position: relative; padding-left: 18px; font-size: 13.5px; color: var(--p-ink-2); }
+.qp-pkg li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 4.5px; border-left: 1.6px solid var(--p-accent); border-bottom: 1.6px solid var(--p-accent); transform: rotate(-45deg); }
+.qp-extras { display: grid; gap: 8px; }
+.qp-extra { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--p-line); cursor: pointer; font-size: 14px; color: var(--p-ink); }
+.qp-extra input { width: 18px; height: 18px; accent-color: var(--p-accent); margin: 0; }
+.qp-extra i { font-style: normal; color: var(--p-ink-2); }
+.qp-extra:has(input:checked) { border-color: var(--p-accent); background: #f3f6fd; }
+.qp-sum { margin-top: 18px; }
+.qp-accept { display: block; width: 100%; margin-top: 18px; min-height: 52px; border: 0; border-radius: 14px; background: var(--p-accent); color: #fff; font: 600 16px/1 var(--sans); cursor: pointer; }
+.qp-accept:hover { background: #1d4fd8; }
+.qp-accept:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
+.qp-done { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #ecfdf3; border: 1px solid #c6f0d6; color: #14532d; font-size: 14px; }
+.qp-done b { font-weight: 600; }
+@media (max-width: 520px) { .qm-xline { grid-template-columns: minmax(0, 1fr) 104px; } .qm-pkg { padding: 14px 12px; } }
+@media print {
+  main > section:not([aria-label="Quote maker"]):not([aria-label="Invoice maker"]) { display: none !important; }
+  .qp-accept, .qp-done { display: none !important; }
+  .qp-pkg.on, .qp-extra { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
