@@ -121,10 +121,33 @@
       if (!window.CDProfile) return;
       if (e.target.id === 'qm-biz') window.CDProfile.set({ biz: e.target.value });
     });
+    // 'input' covers typing, ticks and selects; re-rendering on 'change' too would
+    // rebuild the preview mid-tap when a field blurs, and swallow the tap.
     form.addEventListener('input', render);
-    form.addEventListener('change', render);
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     $('qm-print').addEventListener('click', function () { window.print(); });
+    // Hand the quote, as the customer has it picked right now, to /files.
+    $('qm-save').addEventListener('click', function () {
+      var s = state(), p = parts();
+      var pk = s.pkgs[pick] || s.pkgs.filter(function (k) { return k.name || k.price; })[0] || {};
+      var picked = s.extras.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return chosen[o.i] && (o.x.name || o.x.price); });
+      var lines = [{ desc: pk.name || 'Package', qty: 1, price: num(pk.price) }].concat(picked.map(function (o) { return { desc: o.x.name || 'Extra', qty: 1, price: num(o.x.price) }; }));
+      var t = quoteTotal(pk.price, picked.map(function (o) { return o.x.price; }), p);
+      var days = parseInt(s.days, 10), exp = '';
+      if (days > 0) { var d = new Date(); d.setDate(d.getDate() + days); exp = d.toISOString().slice(0, 10); }
+      var item = { kind: 'quote', at: Date.now(), data: {
+        customer: s.cust, address: s['cust-addr'], note: s.note, title: pk.name || '', expires: exp,
+        bullets: String(pk.inc || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean),
+        lines: lines, tax: Math.round((t.total - t.sub) * 100) / 100
+      } };
+      try {
+        var list = JSON.parse(localStorage.getItem('cd-files-pending') || '[]');
+        list = (Array.isArray(list) ? list : []).filter(function (x) { return Date.now() - (x.at || 0) < 864e5; }).slice(-9);
+        list.push(item);
+        localStorage.setItem('cd-files-pending', JSON.stringify(list));
+      } catch (e) { alert('Your browser blocked saving. Try again outside private browsing.'); return; }
+      location.href = '/files';
+    });
     var jump = $('qm-jump');
     if (jump && 'IntersectionObserver' in window) {
       var seen = { form: false, paper: false };

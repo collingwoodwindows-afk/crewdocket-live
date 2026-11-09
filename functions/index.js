@@ -94,6 +94,62 @@ exports.createOrg = onRequest({ invoker: 'public' }, async (req, res) => {
   }
 });
 
+// ─── claimOrg ─────────────────────────────────────────────────────────────
+// Someone signed in with Google on crewdocket.com/files and has no business
+// yet: make one for THIS login (same documents as createOrg, no password).
+// The login must have a verified email and no org already.
+exports.claimOrg = onRequest({ invoker: 'public' }, async (req, res) => {
+  if (cors(req, res, { headers: 'Content-Type, Authorization' })) return;
+  if (req.method !== 'POST') return fail(res, 405, 'method');
+  if (SIGNUP_OPEN.value() === 'false') return fail(res, 501, 'not-enabled');
+  if (JSON.stringify(req.body || {}).length > 4000) return fail(res, 413, 'too-large');
+  let decoded;
+  try {
+    const bearer = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    if (!bearer) return fail(res, 401, 'unauthenticated');
+    decoded = await admin.auth().verifyIdToken(bearer);
+  } catch (e) { return fail(res, 401, 'unauthenticated'); }
+  if (decoded.org) return fail(res, 409, 'has-org');
+  if (!decoded.email || decoded.email_verified !== true) return fail(res, 403, 'unverified-email');
+
+  const checked = O.validateClaim(req.body, { email: decoded.email, displayName: decoded.name || '' });
+  if (checked.error) return fail(res, 400, checked.error);
+  if (await rateLimited('signup', callerIp(req), { windowMs: 3600e3, max: perHour(SIGNUPS_PER_HOUR, 5) })) {
+    return fail(res, 429, 'rate-limit');
+  }
+  const uid = decoded.uid;
+  // One business per login, even if two requests race: users/{uid} is the lock.
+  const userRef = db.doc(`users/${uid}`);
+  const orgRef = db.collection('orgs').doc();
+  const orgId = orgRef.id;
+  try {
+    const plan = O.planOrg({ orgId, uid, value: checked.value });
+    await db.runTransaction(async (tx) => {
+      if ((await tx.get(userRef)).exists) throw Object.assign(new Error('has-org'), { code: 'has-org' });
+      for (const [path, data] of plan.writes) tx.set(db.doc(path), data);
+    });
+    await admin.auth().setCustomUserClaims(uid, plan.claims);
+    logger.info('claimOrg: business created', { orgId, uid });
+    return res.status(200).json({ ok: true, org: orgId });
+  } catch (e) {
+    if (e && e.code === 'has-org') {
+      // A first attempt made the business but never set the login's claims:
+      // finish that instead of refusing.
+      try {
+        const u = (await userRef.get()).data() || {};
+        const m = u.org ? (await db.doc(`orgs/${u.org}/members/${uid}`).get()).data() : null;
+        if (u.org && m && m.role === 'owner') {
+          await admin.auth().setCustomUserClaims(uid, { org: u.org, role: 'owner', key: m.key });
+          return res.status(200).json({ ok: true, org: u.org, repaired: true });
+        }
+      } catch (e2) { logger.error('claimOrg repair failed', { uid, err: e2 && e2.message }); }
+      return fail(res, 409, 'has-org');
+    }
+    logger.error('claimOrg failed', { uid, err: e && e.message });
+    return fail(res, 500, 'unknown');
+  }
+});
+
 // ─── createInvite ─────────────────────────────────────────────────────────
 
 // `data.reissueFor` (a member's uid) makes a code that signs an EXISTING

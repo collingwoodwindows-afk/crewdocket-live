@@ -90,6 +90,26 @@ function validateSignup(body) {
 }
 
 /**
+ * Sign-up for someone already signed in (Google): no password, the email is the
+ * verified one on their login. Same rules as validateSignup otherwise.
+ */
+function validateClaim(body, { email = '', displayName = '' } = {}) {
+  const b = body && typeof body === 'object' ? body : {};
+  const businessName = cleanText(b.businessName, 80);
+  const trade = typeof b.trade === 'string' ? b.trade.trim() : '';
+  const em = normalizeEmail(email);
+  const ownerName = cleanText(b.ownerName, 60) || cleanText(displayName, 60) || nameFromEmail(em);
+  const tz = cleanText(b.timeZone, 64);
+  const timeZone = /^[A-Za-z]+(?:\/[A-Za-z0-9_+-]+){1,2}$/.test(tz) ? tz : '';
+  if (!businessName || businessName.length < 2) return { error: 'invalid-name', field: 'business-name' };
+  if (!isValidEmail(em)) return { error: 'invalid-email', field: 'email' };
+  if (trade && !Object.prototype.hasOwnProperty.call(TRADE_PACKS.trades, trade)) return { error: 'invalid-trade', field: 'trade' };
+  const key = keyFor(ownerName);
+  if (!key || RESERVED_KEYS.has(key)) return { error: 'invalid-owner-name', field: 'owner-name' };
+  return { value: { businessName, email: em, trade: trade || TRADE_PACKS.defaultTrade, ownerName, key, phone: '', timeZone, source: cleanSource(b.source), starter: cleanStarter(b.starter) } };
+}
+
+/**
  * A free-tool hand-off: { client: { name, address?, phone?, email? }, work: { service, total, notes? } }.
  * @returns {object|null} the cleaned starter, or null
  */
@@ -304,6 +324,6 @@ function rateStep(state, { now = Date.now(), windowMs, max }) {
 module.exports = {
   ROLES, INVITABLE_ROLES, MIN_PW, MAX_PW, CODE_LEN, INVITE_TTL_MS, TRIAL_MS, RESERVED_KEYS,
   cleanText, normalizeEmail, isValidEmail, keyFor, nameFromEmail,
-  validateSignup, planOrg, cleanStarter, starterWrites, makeCode, makeLinkToken, regionForPhone, startingRegion,
+  validateSignup, validateClaim, planOrg, cleanStarter, starterWrites, makeCode, makeLinkToken, regionForPhone, startingRegion,
   planInvite, withRosterEntry, checkInvite, rateStep
 };

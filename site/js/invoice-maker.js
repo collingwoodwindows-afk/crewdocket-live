@@ -195,6 +195,23 @@
     });
     $('iv-logo-x').addEventListener('click', function () { logo = ''; render(); });
     $('iv-print').addEventListener('click', function () { window.print(); });
+    // Hand the invoice to /files, which saves it into their free account.
+    $('iv-save').addEventListener('click', function () {
+      var s = state(), t = totals(s.lines.filter(function (l) { return l.desc || l.price; }), parts());
+      if (!t) return;
+      var item = { kind: 'invoice', at: Date.now(), data: {
+        customer: s.cust, address: s['cust-addr'], number: s.no, date: s.date, note: s.note,
+        lines: s.lines.filter(function (l) { return l.desc || l.price; }).map(function (l) { return { desc: l.desc, qty: num(l.qty) || 1, price: num(l.price) }; }),
+        tax: round(t.total - t.sub)
+      } };
+      try {
+        var list = JSON.parse(localStorage.getItem('cd-files-pending') || '[]');
+        list = (Array.isArray(list) ? list : []).filter(function (x) { return Date.now() - (x.at || 0) < 864e5; }).slice(-9);
+        list.push(item);
+        localStorage.setItem('cd-files-pending', JSON.stringify(list));
+      } catch (e) { alert('Your browser blocked saving. Try again outside private browsing.'); return; }
+      location.href = '/files';
+    });
     $('iv-new').addEventListener('click', function () {
       var n = parseInt($('iv-no').value, 10);
       $('iv-no').value = isFinite(n) ? String(n + 1) : $('iv-no').value;
