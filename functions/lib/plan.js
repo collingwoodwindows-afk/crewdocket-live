@@ -164,7 +164,28 @@ function subscriptionPatch(sub) {
   };
 }
 
+const NUMBER_HOLD_DAYS = 30;
+/**
+ * What the texting account should record when the plan changes: a cancelled
+ * plan holds the number NUMBER_HOLD_DAYS, then it is released; coming back in
+ * time clears the hold. Returns a patch, or null for no change.
+ */
+function numberHoldPatch(acct, state, now = Date.now()) {
+  const a = acct || {};
+  if (!a.number || a.status !== 'active' || a.allowed === true) return null;
+  if (state && state.tier === 'crew') return a.releaseAfter ? { releaseAfter: null } : null;
+  if (a.releaseAfter) return null;
+  return { releaseAfter: new Date(now + NUMBER_HOLD_DAYS * DAY).toISOString() };
+}
+/** Is this held number due for release? */
+function releaseDue(acct, now = Date.now()) {
+  const a = acct || {};
+  if (!a.releaseAfter || a.status !== 'active' || a.allowed === true || !a.numberSid || !a.subSid) return false;
+  return ms(a.releaseAfter) <= now;
+}
+
 module.exports = {
+  NUMBER_HOLD_DAYS, numberHoldPatch, releaseDue,
   DAY, TRIAL_DAYS, EXTENSION_DAYS, QUIET_JOBS, QUIET_PRICE_CENTS, BULK_CENTS_PER_SEGMENT, FAIR_USE_ALERT, FAIR_USE_STOP,
   planState, entitlements, trialExtension, estimateSegments, monthlyUsed, sendAllowed, bulkCents, quietCreditCents,
   cardFeePct, subscriptionPatch

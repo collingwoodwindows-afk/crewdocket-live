@@ -67,6 +67,21 @@ function areaCodeOf(raw) {
 const OPT_OUT_KEYWORDS = new Set(['STOP', 'STOPALL', 'UNSUBSCRIBE', 'UNSUB', 'CANCEL', 'QUIT', 'END']);
 const RESUME_KEYWORDS = new Set(['START', 'UNSTOP', 'YES']);
 
+// HELP: carriers expect a reply naming the sender and how to stop. Twilio sends
+// a generic one by default; ours names the business (texting-fns HELP_AUTOREPLY).
+const HELP_KEYWORDS = new Set(['HELP', 'INFO']);
+function isHelpKeyword(body) {
+  const raw = String(body == null ? '' : body);
+  if (!raw || raw.length > 20) return false;
+  return HELP_KEYWORDS.has(raw.replace(/[^A-Za-z]+/g, '').toUpperCase());
+}
+/** The HELP reply: who is texting, why, and how to stop. Kept to one segment where it can be. */
+function helpReplyText(businessName, phone) {
+  const name = String(businessName || 'This business').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const call = String(phone || '').replace(/[^\d+()\- ]/g, '').trim().slice(0, 20);
+  return `${name}: texts about your visits, quotes and invoices. ${call ? 'Questions? Call ' + call + '. ' : ''}Reply STOP to stop texts.`;
+}
+
 function detectConsentKeyword(body) {
   const raw = String(body == null ? '' : body);
   if (!raw || raw.length > 60) return null;
@@ -212,6 +227,7 @@ function textingActionPatch(action, opts = {}) {
 }
 
 module.exports = {
+  HELP_KEYWORDS, isHelpKeyword, helpReplyText,
   textingAccess, PLATFORM_TEXTING_ACTIONS, textingActionPatch,
   normalizePhone, threadIdForPhone, phoneTail, scalarId, previewSnippet, areaCodeOf,
   OPT_OUT_KEYWORDS, RESUME_KEYWORDS, detectConsentKeyword, honourConsent,

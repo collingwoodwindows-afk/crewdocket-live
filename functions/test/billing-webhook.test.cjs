@@ -119,10 +119,15 @@ const invoice = (id, { start, end, amount = 4900, interval = 'month', org = 'org
   r = await call(first);
   assert.equal(r.body, 'invoice: skip');
 
+  store.set('textingAccounts/orgA', { number: '+17055550101', status: 'active', subSid: 'AC1', numberSid: 'PN1' });
   // Cancelled: back to free, and the business record says so.
   await call({ id: 'evt_9', type: 'customer.subscription.deleted', data: { object: { id: 'sub_1', status: 'canceled', customer: 'cus_1', metadata: { org: 'orgA' } } } });
   assert.equal(P.planState(null, store.get('billing/orgA'), 1800000000000).tier, 'free');
   assert.equal(store.get('orgs/orgA').plan.status, 'canceled');
+  assert.ok(store.get('textingAccounts/orgA').releaseAfter, 'cancelling holds the number for release');
+  await call({ id: 'evt_9b', type: 'customer.subscription.created', data: { object: { id: 'sub_2', status: 'active', customer: 'cus_1', metadata: { org: 'orgA' },
+    items: { data: [{ price: { id: 'price_m', recurring: { interval: 'month' } }, current_period_end: 1900000000 }] } } } });
+  assert.equal(store.get('textingAccounts/orgA').releaseAfter, null, 'coming back keeps the number');
 
   // Not ours, or malformed: ignored.
   r = await call({ id: 'evt_10', account: 'acct_x', type: 'customer.subscription.created', data: { object: { metadata: { org: 'orgB' } } } });

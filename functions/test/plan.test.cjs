@@ -81,4 +81,17 @@ t('subscription patch reads the Stripe object', () => {
     items: { data: [{ price: { id: 'price_m', recurring: { interval: 'month' } }, current_period_end: 1800000000 }] } });
   assert.deepEqual(p, { tier: 'crew', status: 'active', subscriptionId: 'sub_1', customerId: 'cus_1', priceId: 'price_m', interval: 'month', periodEnd: 1800000000000, cancelAtPeriodEnd: false });
 });
+t('a cancelled plan holds the number 30 days, coming back clears it', () => {
+  const acct = { number: '+17055550101', status: 'active', subSid: 'AC1', numberSid: 'PN1' };
+  const hold = P.numberHoldPatch(acct, { tier: 'free' }, NOW);
+  assert.equal(hold.releaseAfter, iso(NOW + 30 * D));
+  assert.equal(P.numberHoldPatch({ ...acct, releaseAfter: hold.releaseAfter }, { tier: 'free' }, NOW), null, 'hold set once');
+  assert.deepEqual(P.numberHoldPatch({ ...acct, releaseAfter: hold.releaseAfter }, { tier: 'crew' }, NOW), { releaseAfter: null });
+  assert.equal(P.numberHoldPatch({ ...acct, allowed: true }, { tier: 'free' }, NOW), null, 'early access is never released');
+  assert.equal(P.numberHoldPatch({ status: 'active' }, { tier: 'free' }, NOW), null, 'no number, nothing to hold');
+  assert.equal(P.releaseDue({ ...acct, releaseAfter: iso(NOW - D) }, NOW), true);
+  assert.equal(P.releaseDue({ ...acct, releaseAfter: iso(NOW + D) }, NOW), false);
+  assert.equal(P.releaseDue({ ...acct, releaseAfter: iso(NOW - D), allowed: true }, NOW), false);
+  assert.equal(P.releaseDue({ ...acct, releaseAfter: iso(NOW - D), status: 'released' }, NOW), false);
+});
 console.log(`plan: ${n} checks passed`);

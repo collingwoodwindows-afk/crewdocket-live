@@ -41,6 +41,9 @@ const TEXTING_OPEN = defineString('TEXTING_OPEN', { default: 'false' });
 // paid plan, sends are checked for fair use, and bulk (campaign) texts are
 // counted for billing. Businesses the team allowed by hand are never metered.
 const PLANS_ON = defineString('PLANS_ON', { default: 'false' });
+// Reply to HELP with the business's name. Off until Twilio's own generic HELP
+// reply is turned off for business numbers (otherwise the customer gets two).
+const HELP_AUTOREPLY = defineString('HELP_AUTOREPLY', { default: 'false' });
 const PL = require('./lib/plan.js');
 // Where Twilio reaches our webhooks. Blank means this project's own functions
 // host; the emulator sets it (functions/.env.demo-crewdocket).
@@ -215,6 +218,29 @@ exports.textingClaimNumber = onCall({ secrets: SECRETS }, async (request) => {
 });
 
 // ─── twilioSend ───────────────────────────────────────────────────────────
+// ─── releaseHeldNumbers ───────────────────────────────────────────────────
+// Daily: numbers whose plan ended more than 30 days ago (billing-fns sets
+// releaseAfter) go back to Twilio, so CrewDocket stops paying for them.
+exports.releaseHeldNumbers = require('firebase-functions/v2/scheduler').onSchedule(
+  { schedule: '30 7 * * *', timeZone: 'America/Toronto', secrets: SECRETS, timeoutSeconds: 300, memory: '256MiB' },
+  async () => {
+    if (!configured() || !plansOn()) return;
+    const due = await db().collection('textingAccounts').where('releaseAfter', '<=', new Date().toISOString()).limit(50).get();
+    for (const d of due.docs) {
+      const org = d.id, a = d.data() || {};
+      if (!PL.releaseDue(a)) continue;
+      try {
+        await twilio().releaseNumber(a.subSid, a.numberSid);
+        const batch = db().batch();
+        batch.delete(numberRef(a.number));
+        batch.set(d.ref, { status: 'released', releasedAt: FieldValue.serverTimestamp(), releasedNumber: a.number, number: FieldValue.delete(), numberSid: FieldValue.delete(), releaseAfter: FieldValue.delete() }, { merge: true });
+        batch.update(db().doc(`orgs/${org}/meta/shared`), { 'settings.texting': { status: 'released' } });
+        await batch.commit();
+        logger.info('releaseHeldNumbers: released', { org, tail: T.phoneTail(a.number) });
+      } catch (e) { logger.error('releaseHeldNumbers: failed', { org, err: e.message }); }
+    }
+  });
+
 exports.twilioSend = onRequest({ secrets: SECRETS, invoker: 'public' }, async (req, res) => {
   if (cors(req, res, { headers: 'Content-Type, Authorization' })) return;
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
@@ -488,6 +514,21 @@ exports.twilioInbound = onRequest({ secrets: [...SECRETS, ...PUSH_SECRETS], invo
       });
     });
     logger.info('twilioInbound: received', { org, fromTail: T.phoneTail(from), matched: matchedKind, keyword: hint ? hint.keyword : null });
+
+    // HELP: answer with who we are and how to stop (once per real message).
+    if (fresh && String(HELP_AUTOREPLY.value()) === 'true' && T.isHelpKeyword(body)) {
+      try {
+        const [orgSnap, shared] = await Promise.all([db().doc(`orgs/${org}`).get(), db().doc(`orgs/${org}/meta/shared`).get()]);
+        const biz = ((shared.data() || {}).settings || {}).business || {};
+        const text = T.helpReplyText(biz.name || (orgSnap.data() || {}).name, biz.phone);
+        const sent = await twilio().sendMessage(route.subSid, { from: to, to: from, body: text });
+        await tRef.collection('messages').doc(String(sent.sid || db().collection('_').doc().id)).set({
+          org, direction: 'out', body: text, twilioSid: sent.sid || null, from: to, to: from,
+          ts: FieldValue.serverTimestamp(), status: sent.status || 'queued', auto: 'help'
+        });
+        await db().doc(`orgs/${org}/usage/${T.monthKey()}`).set({ textsOut: FieldValue.increment(1), segmentsOut: FieldValue.increment(Number(sent.num_segments) || 1) }, { merge: true });
+      } catch (e) { logger.warn('twilioInbound: HELP reply failed', { org, err: e.message }); }
+    }
 
     // Buzz the office — once per real message, never for a Twilio retry.
     // Awaited before answering (a function is frozen after it responds), and

@@ -210,6 +210,10 @@ exports.billingWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, BILLING_WEBHOO
       if (event.type === 'customer.subscription.deleted') patch.status = 'canceled';
       if (meta.founding === 'true') patch.founding = true;
       await billingRef(org).set({ ...patch, updatedAt: FieldValue.serverTimestamp(), lastEvent: event.id }, { merge: true });
+      // The business number: held 30 days after a plan ends, kept if they come back.
+      const tRef = db().doc(`textingAccounts/${org}`);
+      const hold = PL.numberHoldPatch((await tRef.get()).data() || null, PL.planState(null, { ...patch }));
+      if (hold) await tRef.set(hold, { merge: true });
       // The app reads its plan from the business record (workspace plan.*).
       await db().doc(`orgs/${org}`).set({ plan: { tier: 'crew', status: patch.status === 'canceled' ? 'canceled' : patch.status } }, { merge: true });
       logger.info('billingWebhook: plan', { org, status: patch.status });
