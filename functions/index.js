@@ -395,3 +395,4 @@ exports.track = require('./track-fns.js').track;
 exports.nightlyBackup = require('./backup-fns.js').nightlyBackup;
 exports.houseCount = require('./housecount-fns.js').houseCount;
 exports.toolFill = require('./toolfill-fns.js').toolFill;
+exports.importRead = require('./importread-fns.js').importRead;

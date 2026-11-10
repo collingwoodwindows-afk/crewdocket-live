@@ -25,6 +25,8 @@ const H = require('./lib/http.js');
 
 const PER_IP = defineString('PHOTO_COUNTS_PER_IP', { default: '5' });
 const DAILY_CAP = defineString('PHOTO_COUNT_DAILY_CAP', { default: '150' });
+// Counting windows on a real house is hard seeing: it runs on the strongest model, not the everyday one.
+const COUNT_MODEL = defineString('PHOTO_COUNT_MODEL', { default: 'claude-fable-5-2' });
 const ORG = 'public-tools';
 const num = (p, d) => { const n = parseInt(p.value(), 10); return Number.isFinite(n) && n >= 0 ? n : d; };
 
@@ -47,7 +49,7 @@ exports.houseCount = onRequest({ invoker: 'public', secrets: [AI.ANTHROPIC_API_K
   let response;
   try {
     response = await AI.client({ timeout: 100000 }).beta.messages.create({
-      model: AI.model(),
+      model: String(COUNT_MODEL.value() || AI.model()),
       max_tokens: 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',

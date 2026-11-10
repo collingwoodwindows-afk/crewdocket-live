@@ -16,7 +16,9 @@ const EVENTS = new Set([
   'files_open_app',  // Open the full app, from /files
   'film_play',       // the hero film was played by hand
   'photo_count',     // windows counted from photos (Price a house)
-  'tool_fill'        // a tool filled in from a typed description
+  'tool_fill',       // a tool filled in from a typed description
+  'import_read',     // customers read from photos or pasted text (Your files)
+  'import_saved'     // those customers saved
 ]);
 const MAX_BODY = 400;
 

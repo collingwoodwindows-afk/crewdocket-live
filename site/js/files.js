@@ -434,6 +434,134 @@
         $('files-list').innerHTML = '<p class="files-empty">Your files couldn&rsquo;t open (' + esc((x && (x.code || x.message)) || 'error') + '). Refresh to try again.</p>';
       });
     }
+    // ─── Bring your customers: photos or pasted text, read into a list to review ───
+    (function wireImport() {
+      var IMPORT_URL = EMU ? 'http://127.0.0.1:5001/demo-crewdocket/us-central1/importRead' : FN_BASE + '/importRead';
+      var box = $('files-import'); if (!box) return;
+      var photos = [], found = [], busy = false;
+      var status = $('fim-status'), list = $('fim-list'), review = $('fim-review'), go = $('fim-go');
+      var say = function (msg, kind) { status.textContent = msg || ''; status.className = 'sayit-status' + (kind ? ' is-' + kind : ''); };
+      var MSG = {
+        'daily-cap': 'That’s today’s limit for reading customers in. Try again tomorrow.',
+        'busy': 'It’s busy right now. Give it a minute and try again.',
+        'off': 'This is switched off at the moment.',
+        'office-only': 'Only the owner or office can bring customers in.',
+        'nothing': 'Add a photo or paste a list first.',
+        'too-long': 'That’s a lot of text. Paste it in two halves.',
+        'too-much': 'That’s more than can be read in one go. Try fewer pages at a time.',
+        'bad-photo': 'One of those photos couldn’t be used. Try a different one.',
+        'declined': 'That couldn’t be read as customer records.',
+        'failed': 'That didn’t work. Try again.'
+      };
+      fetch(IMPORT_URL).then(function (r) { return r.json(); }).then(function (j) { box.hidden = !(j && j.on); }).catch(function () { box.hidden = true; });
+
+      function shrink(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file), img = new Image();
+          img.onload = function () {
+            // Handwriting needs more detail than a house does: keep the long edge at 2000px.
+            var k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+            var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            var data = c.toDataURL('image/jpeg', 0.86);
+            resolve({ dataUrl: data, b64: data.slice(data.indexOf(',') + 1) });
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+          img.src = url;
+        });
+      }
+      function drawThumbs() {
+        $('fim-thumbs').innerHTML = photos.map(function (p, i) { return '<li><img alt="Photo ' + (i + 1) + '" src="' + p.dataUrl + '"><button type="button" data-rm="' + i + '" aria-label="Remove photo ' + (i + 1) + '">×</button></li>'; }).join('');
+        $('fim-add').textContent = photos.length ? (photos.length >= 4 ? 'Four added' : 'Add another') : 'Add photos';
+      }
+      $('fim-open').addEventListener('click', function () {
+        var p = $('fim-panel'); p.hidden = !p.hidden; this.setAttribute('aria-expanded', p.hidden ? 'false' : 'true'); box.classList.toggle('open', !p.hidden);
+      });
+      $('fim-in').addEventListener('change', function () {
+        var files = [].slice.call(this.files || []).slice(0, 4 - photos.length); this.value = '';
+        if (!files.length) return;
+        say('Getting the photos ready…');
+        Promise.all(files.map(function (f) { return shrink(f).catch(function () { return null; }); })).then(function (l) {
+          var ok = l.filter(Boolean); photos = photos.concat(ok).slice(0, 4);
+          say(ok.length < l.length ? 'One of those couldn’t be read as a photo.' : ''); drawThumbs();
+        });
+      });
+      $('fim-thumbs').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b || busy) return; photos.splice(Number(b.getAttribute('data-rm')), 1); drawThumbs(); });
+
+      var digits = function (v) { return String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); };
+      function already(c) {
+        var d = digits(c.phone), n = String(c.name || '').trim().toLowerCase();
+        return state.data.clients.some(function (x) { return (d && digits(x.phone) === d) || String(x.name || '').trim().toLowerCase() === n; });
+      }
+      function drawReview() {
+        var picked = found.filter(function (c) { return c.on; }).length;
+        $('fim-count').textContent = found.length + (found.length === 1 ? ' customer read' : ' customers read') + ' · ' + picked + ' ticked';
+        $('fim-save').textContent = picked ? 'Add ' + picked + (picked === 1 ? ' customer' : ' customers') : 'Nothing ticked';
+        $('fim-save').disabled = !picked;
+        $('fim-all').textContent = picked ? 'Untick all' : 'Tick all';
+        list.innerHTML = found.map(function (c, i) {
+          return '<li class="' + (c.on ? '' : 'off') + '"><label><input type="checkbox" data-i="' + i + '"' + (c.on ? ' checked' : '') + '>' +
+            '<span class="fim-main"><b>' + esc(c.name) + '</b>' + (c.dup ? '<i class="files-tag">already in your files</i>' : '') +
+            ([c.phone, c.email, c.address].filter(Boolean).length ? '<span>' + [c.phone, c.email, c.address].filter(Boolean).map(esc).join(' · ') + '</span>' : '') +
+            (c.notes ? '<span class="fim-notes">' + esc(c.notes) + '</span>' : '') +
+            (c.unsure ? '<span class="fim-unsure">Check: ' + esc(c.unsure) + '</span>' : '') + '</span></label></li>';
+        }).join('');
+      }
+      list.addEventListener('change', function (e) { var i = e.target.getAttribute('data-i'); if (i == null) return; found[Number(i)].on = e.target.checked; drawReview(); });
+      $('fim-all').addEventListener('click', function () { var any = found.some(function (c) { return c.on; }); found.forEach(function (c) { c.on = !any; }); drawReview(); });
+      $('fim-cancel').addEventListener('click', function () { found = []; review.hidden = true; say(''); });
+
+      go.addEventListener('click', function () {
+        var text = $('fim-text').value.trim();
+        if (busy) return;
+        if (!photos.length && text.length < 8) { say(MSG.nothing, 'warn'); return; }
+        busy = true; go.disabled = true; go.textContent = 'Reading…'; review.hidden = true;
+        say(photos.length ? 'Reading ' + (photos.length === 1 ? 'the page' : 'each page') + '. A full page can take a minute.' : 'Reading the list…');
+        var tokenP = MEM && !state.user.getIdToken ? Promise.resolve('test') : state.user.getIdToken();
+        tokenP.then(function (tok) {
+          return fetch(IMPORT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+            body: JSON.stringify({ images: photos.map(function (p) { return { media_type: 'image/jpeg', data: p.b64 }; }), text: text }) });
+        }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'failed' }; }); })
+          .catch(function () { return { ok: false, error: 'failed' }; })
+          .then(function (j) {
+            busy = false; go.disabled = false; go.textContent = 'Read them';
+            if (!j || !j.ok) { say(MSG[j && j.error] || MSG.failed, 'warn'); return; }
+            if (window.CDTrack) window.CDTrack('import_read');
+            if (!j.customers.length) { say(j.comment || 'No customers could be read from that. Try a clearer photo, or paste the list.', 'warn'); return; }
+            found = j.customers.map(function (c) { var dup = already(c); return { name: c.name, phone: c.phone, email: c.email, address: c.address, notes: c.notes, unsure: c.unsure, dup: dup, on: !dup }; });
+            var extra = [j.unreadable ? j.unreadable + (j.unreadable === 1 ? ' entry' : ' entries') + ' couldn’t be read.' : '', j.comment || ''].filter(Boolean).join(' ');
+            say(extra, extra ? 'warn' : '');
+            review.hidden = false; drawReview();
+            review.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          });
+      });
+
+      $('fim-save').addEventListener('click', function () {
+        var picked = found.filter(function (c) { return c.on; });
+        if (!picked.length || busy) return;
+        busy = true; this.disabled = true;
+        var counters = Object.assign({}, state.data.counters || {});
+        var id = Math.max(maxId(state.data.clients), Number(counters.clients) || 0);
+        var writes = picked.map(function (c) {
+          var row = newClient(++id, { name: c.name, phone: c.phone, email: c.email, address: c.address, source: 'your own records' });
+          row.notes = c.notes || '';
+          return ['orgs/' + state.org + '/clients/' + row.id, row];
+        });
+        counters.clients = id;
+        var chunks = []; for (var i = 0; i < writes.length; i += 200) chunks.push(writes.slice(i, i + 200));
+        var chain = Promise.resolve();
+        chunks.forEach(function (ch) { chain = chain.then(function () { return store.commit(ch); }); });
+        chain.then(function () { return store.commit([['orgs/' + state.org + '/meta/counters', counters, true]]); })
+          .then(load).then(function () {
+            busy = false; found = []; photos = []; drawThumbs(); $('fim-text').value = ''; review.hidden = true; say('');
+            state.tab = 'clients'; state.open = null; renderHead(); renderList();
+            toast(picked.length + (picked.length === 1 ? ' customer' : ' customers') + ' added to your files.');
+            if (window.CDTrack) window.CDTrack('import_saved');
+          }).catch(function () { busy = false; $('fim-save').disabled = false; say('Saving didn’t finish. Try again.', 'warn'); });
+      });
+    })();
+
     FB.setPersistence(auth, FB.browserLocalPersistence).catch(function () { /* default persistence */ });
     FB.onAuthStateChanged(auth, function (user) {
       $('files-loading').hidden = true;
