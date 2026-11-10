@@ -113,6 +113,45 @@
     </div>
   </section>
 
+  <section class="section tight-top" aria-labelledby="remit-h">
+    <div class="wrap calc-wrap">
+      <form class="glass calc" id="remit-calc" novalidate>
+        <p class="calc-note">Example quarter &mdash; put in yours.</p>
+        <div class="calc-field">
+          <label for="rm-prov">Where you work</label>
+          <select id="rm-prov">
+            <option value="ON" selected data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.13}]">Ontario — HST 13%</option>
+            <option value="QC" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05},{&quot;name&quot;:&quot;QST&quot;,&quot;rate&quot;:0.09975}]">Quebec — GST + QST 14.975%</option>
+            <option value="BC" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]" data-pst="PST" data-pst-rate="0.07">British Columbia — GST 5%</option>
+            <option value="AB" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Alberta — GST 5%</option>
+            <option value="MB" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]" data-pst="RST" data-pst-rate="0.07">Manitoba — GST 5%</option>
+            <option value="SK" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]" data-pst="PST" data-pst-rate="0.06">Saskatchewan — GST 5%</option>
+            <option value="NS" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.14}]">Nova Scotia — HST 14%</option>
+            <option value="NB" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">New Brunswick — HST 15%</option>
+            <option value="NL" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">Newfoundland and Labrador — HST 15%</option>
+            <option value="PE" data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.15}]">Prince Edward Island — HST 15%</option>
+            <option value="YT" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Yukon — GST 5%</option>
+            <option value="NT" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Northwest Territories — GST 5%</option>
+            <option value="NU" data-parts="[{&quot;name&quot;:&quot;GST&quot;,&quot;rate&quot;:0.05}]">Nunavut — GST 5%</option>
+          </select>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-field"><label for="rm-sales">Sales this quarter, before tax ($)</label><input id="rm-sales" type="text" inputmode="decimal" autocomplete="off" value="38000"></div>
+          <div class="calc-field"><label for="rm-coll">Tax you actually charged ($) <span class="opt">optional</span></label><input id="rm-coll" type="text" inputmode="decimal" autocomplete="off" placeholder="worked out for you" value=""></div>
+          <div class="calc-field"><label for="rm-itc">Tax you paid on business costs ($)</label><input id="rm-itc" type="text" inputmode="decimal" autocomplete="off" value="1150"><span class="calc-hint">fuel, gear, the truck, phone, software</span></div>
+        </div>
+        <output class="calc-out" id="rm-out" aria-live="polite"></output>
+      </form>
+      <div class="calc-side">
+        <span class="kicker">Filing time</span>
+        <h2 class="h3" id="remit-h">What do I owe the CRA this quarter?</h2>
+        <p class="sub">The tax you charged customers, less the tax you paid on things you bought for the business (your input tax credits), is what you send. If you paid more than you charged, it comes back to you.</p>
+        <p class="sub">This is the regular method. Many small service businesses can use the CRA&rsquo;s Quick Method instead, which works from a set percentage of your sales; ask your accountant which suits you.</p>
+        <p class="sub">In CrewDocket, the Profit screen works this out for the quarter from your real invoices and expenses, with a spreadsheet for your accountant.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section tight-top" aria-labelledby="rates-h">
     <div class="wrap">
       <span class="kicker">Rates by province</span>
@@ -178,6 +217,7 @@
       </div>
     </div>
   </section>
+  <script src="/js/remit-calc.js?v=6dec8e2d76" defer></script>
   <script src="/js/tax-calc.js?v=da6f4961a1" defer></script>
 </main>
 

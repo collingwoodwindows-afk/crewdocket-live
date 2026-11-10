@@ -48,6 +48,48 @@
         '<div class="calc-line calc-total"><span>' + who + '</span><b>' + (r.owed === 0 ? '$0.00' : money(r.owed)) + '</b></div>'
       ].join('');
     }
+    // The payday sheet: each person settled, kept on this device, printable.
+    var SHEET = 'cd-crewpay-sheet';
+    var readSheet = function () { try { var v = JSON.parse(localStorage.getItem(SHEET) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    var writeSheet = function (rows) { try { localStorage.setItem(SHEET, JSON.stringify(rows)); } catch (e) { /* not remembered */ } };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    function how(m) {
+      if (m === 'hourly') return val('cc-hours') + ' h × ' + money(Number(String(val('cc-rate')).replace(/[$,\s]/g, '')) || 0);
+      if (m === 'day') return val('cc-days') + ' days × ' + money(Number(String(val('cc-dayrate')).replace(/[$,\s]/g, '')) || 0);
+      return val('cc-share') + '% of ' + money(Number(String(val('cc-jobs')).replace(/[$,\s]/g, '')) || 0);
+    }
+    function renderSheet() {
+      var rows = readSheet(), box = document.getElementById('cc-sheet');
+      box.hidden = !rows.length;
+      if (!rows.length) return;
+      var out = rows.reduce(function (s, r) { return s + (r.owed > 0 ? r.owed : 0); }, 0);
+      var back = rows.reduce(function (s, r) { return s + (r.owed < 0 ? -r.owed : 0); }, 0);
+      document.getElementById('cc-paper').innerHTML =
+        '<table class="ip-lines"><thead><tr><th>Who</th><th>Owed</th></tr></thead><tbody>' + rows.map(function (r, i) {
+          return '<tr><td><b>' + esc(r.name) + '</b><span>' + esc(r.how) + ' · earned ' + money(r.earned) + (r.cash ? ' · held ' + money(r.cash) + ' cash' : '') + (r.paid ? ' · paid ' + money(r.paid) : '') + '</span></td>' +
+            '<td>' + (r.owed < 0 ? 'owes you ' : '') + money(r.owed) + ' <button type="button" class="cc-x" data-del="' + i + '" aria-label="Remove ' + esc(r.name) + '">×</button></td></tr>';
+        }).join('') + '</tbody></table>' +
+        '<table class="ip-sum"><tbody><tr class="ip-total"><td>You pay out</td><td>' + money(out) + '</td></tr>' + (back ? '<tr><td>Owed back to you</td><td>' + money(back) + '</td></tr>' : '') + '</tbody></table>';
+    }
+    document.getElementById('cc-add').addEventListener('click', function () {
+      var m = mode();
+      var r = calc({ mode: m, jobs: val('cc-jobs'), share: val('cc-share'), hours: val('cc-hours'), rate: val('cc-rate'), days: val('cc-days'), dayRate: val('cc-dayrate'),
+        extras: val('cc-extras'), paidFor: val('cc-paidfor'), cash: val('cc-cash'), paid: val('cc-paid') });
+      var nameEl = document.getElementById('cc-name');
+      if (!r) return;
+      var name = String(nameEl.value || '').trim() || 'Crew member ' + (readSheet().length + 1);
+      var rows = readSheet().filter(function (x) { return x.name.toLowerCase() !== name.toLowerCase(); });
+      rows.push({ name: name.slice(0, 40), how: how(m), earned: r.earned, cash: r.cash, paid: r.paid, owed: r.owed });
+      writeSheet(rows); renderSheet();
+      nameEl.value = ''; nameEl.focus();
+    });
+    document.getElementById('cc-paper').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-del]'); if (!b) return;
+      var rows = readSheet(); rows.splice(Number(b.getAttribute('data-del')), 1); writeSheet(rows); renderSheet();
+    });
+    document.getElementById('cc-clear').addEventListener('click', function () { writeSheet([]); renderSheet(); });
+    document.getElementById('cc-print').addEventListener('click', function () { window.print(); });
+    renderSheet();
     form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
     form.addEventListener('input', render);
     form.addEventListener('change', render);
