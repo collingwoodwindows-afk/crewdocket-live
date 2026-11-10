@@ -381,11 +381,15 @@ exports.hubOnSettings = require('./hub-fns.js').hubOnSettings;
 // ─── The Monday brief: the week in a line, to the owner's phone ──────────
 exports.mondayBrief = require('./brief-fns.js').mondayBrief;
 
-// CrewDocket's own plans: Pro subscriptions and text packs (billing-fns.js, lib/plan.js).
-exports.billingStatus = require('./billing-fns.js').billingStatus;
-exports.billingCheckout = require('./billing-fns.js').billingCheckout;
-exports.billingPortal = require('./billing-fns.js').billingPortal;
-exports.trialExtend = require('./billing-fns.js').trialExtend;
-exports.billingWebhook = require('./billing-fns.js').billingWebhook;
+// CrewDocket's own plan billing (billing-fns.js, lib/plan.js). Loaded only once
+// Stripe is set up (prices, BILLING_WEBHOOK_SECRET): set BILLING_LIVE=true in
+// .env.crewdocket, then deploy these.
+if (process.env.BILLING_LIVE === 'true') {
+  exports.billingStatus = require('./billing-fns.js').billingStatus;
+  exports.billingCheckout = require('./billing-fns.js').billingCheckout;
+  exports.billingPortal = require('./billing-fns.js').billingPortal;
+  exports.trialExtend = require('./billing-fns.js').trialExtend;
+  exports.billingWebhook = require('./billing-fns.js').billingWebhook;
+}
 exports.track = require('./track-fns.js').track;
 exports.nightlyBackup = require('./backup-fns.js').nightlyBackup;
