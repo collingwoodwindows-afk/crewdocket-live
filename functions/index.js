@@ -388,3 +388,4 @@ exports.billingPortal = require('./billing-fns.js').billingPortal;
 exports.trialExtend = require('./billing-fns.js').trialExtend;
 exports.billingWebhook = require('./billing-fns.js').billingWebhook;
 exports.track = require('./track-fns.js').track;
+exports.nightlyBackup = require('./backup-fns.js').nightlyBackup;
