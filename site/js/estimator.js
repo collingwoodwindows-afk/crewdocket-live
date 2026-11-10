@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var KEY = 'cd-estimator-v1';
+  var COUNT_URL = 'https://us-central1-crewdocket.cloudfunctions.net/houseCount';
   var round = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; };
   var num = function (v) { var s = String(v == null ? '' : v).replace(/[$,\s]/g, ''); if (s === '') return 0; var n = Number(s); return isFinite(n) && n >= 0 ? n : NaN; };
   var money = function (n) { return (Number(n) || 0).toLocaleString('en-CA', { style: 'currency', currency: 'CAD' }).replace('CA$', '$'); };
@@ -96,6 +97,7 @@
       [].forEach.call(document.querySelectorAll('[data-trade-tab]'), function (b) { var on = b.getAttribute('data-trade-tab') === trade; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       $('es-counts').innerHTML = T.counts.map(function (r) { return field('c', r, mine.c && mine.c[r[0]] != null ? mine.c[r[0]] : r[2]); }).join('');
       $('es-rates').innerHTML = T.rates.map(function (r) { return field('r', r, mine.r && mine.r[r[0]] != null ? mine.r[r[0]] : r[2]); }).join('');
+      $('es-photo').hidden = trade !== 'windows' || !photoOn;
       render();
     }
     function read(attr) {
@@ -110,6 +112,14 @@
       saved.addr = $('es-addr').value; saved.cust = $('es-cust').value;
       try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* not remembered */ }
     }
+    // The photo card shows only when the server says counting is on.
+    var photoOn = false;
+    try { photoOn = sessionStorage.getItem('cd-photo-on') === '1'; } catch (e) { photoOn = false; }
+    fetch(COUNT_URL).then(function (r) { return r.json(); }).then(function (j) {
+      photoOn = !!(j && j.on);
+      try { sessionStorage.setItem('cd-photo-on', photoOn ? '1' : '0'); } catch (e) { /* fine */ }
+      $('es-photo').hidden = trade !== 'windows' || !photoOn;
+    }).catch(function () { photoOn = false; $('es-photo').hidden = true; });
     var current = null;
     function render() {
       var c = read('c'), r = read('r');
@@ -154,6 +164,99 @@
       location.href = '/quote-maker';
     });
     build();
+    wirePhotos(function (totals) {
+      // Fill the window counts from the photos; screens can't be seen reliably, so they stay as they are.
+      var map = { w1: totals.ground, w2: totals.second, w3: totals.third, big: totals.large, sky: totals.skylights };
+      Object.keys(map).forEach(function (k) { var el = $('es-c-' + k); if (el) el.value = String(map[k]); });
+      render();
+    });
+  }
+
+  // ─── Count from photos ───────────────────────────────────────────────────
+  var MAX_PHOTOS = 4, LONG_EDGE = 1568;
+  var MESSAGES = {
+    'your-limit': 'That’s the limit for today from this connection. Count by hand below, or try again tomorrow.',
+    'busy-today': 'Photo counting has hit its limit for today. Count by hand below, or try again tomorrow.',
+    'busy': 'It’s busy right now. Give it a minute and try again.',
+    'off': 'Photo counting is switched off at the moment. Count by hand below.',
+    'bad-photo': 'One of those photos couldn’t be used. Try a different one.',
+    'too-many-photos': 'Four photos at most.',
+    'declined': 'Those photos couldn’t be counted. Try photos of the outside of the house.',
+    'failed': 'That didn’t work. Try again, or count by hand below.'
+  };
+  /** Shrink to a JPEG no longer than LONG_EDGE. Drawing to a canvas also drops the photo's location data. */
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, LONG_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+        var w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        var data = c.toDataURL('image/jpeg', 0.82);
+        resolve({ dataUrl: data, b64: data.slice(data.indexOf(',') + 1) });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+  function wirePhotos(onCounts) {
+    var input = $('es-photo-in'); if (!input) return;
+    var photos = [], busy = false;
+    var thumbs = $('es-thumbs'), go = $('es-photo-go'), status = $('es-photo-status'), result = $('es-photo-result');
+    function say(msg) { status.textContent = msg || ''; status.hidden = !msg; }
+    function draw() {
+      thumbs.innerHTML = photos.map(function (p, i) {
+        return '<li><img alt="Photo ' + (i + 1) + '" src="' + p.dataUrl + '"><button type="button" data-rm="' + i + '" aria-label="Remove photo ' + (i + 1) + '">×</button></li>';
+      }).join('');
+      go.hidden = !photos.length;
+      $('es-photo-add').textContent = photos.length ? (photos.length >= MAX_PHOTOS ? 'Four added' : 'Add another') : 'Add photos';
+      $('es-photo-add').classList.toggle('is-off', photos.length >= MAX_PHOTOS);
+    }
+    input.addEventListener('change', function () {
+      var files = [].slice.call(input.files || []).slice(0, MAX_PHOTOS - photos.length);
+      input.value = '';
+      if (!files.length) return;
+      say('Getting the photos ready…');
+      Promise.all(files.map(function (f) { return shrink(f).catch(function () { return null; }); })).then(function (list) {
+        var ok = list.filter(Boolean);
+        photos = photos.concat(ok).slice(0, MAX_PHOTOS);
+        say(ok.length < list.length ? 'One of those couldn’t be read as a photo.' : '');
+        result.hidden = true; draw();
+      });
+    });
+    thumbs.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rm]'); if (!b || busy) return;
+      photos.splice(Number(b.getAttribute('data-rm')), 1); result.hidden = true; say(''); draw();
+    });
+    go.addEventListener('click', function () {
+      if (busy || !photos.length) return;
+      busy = true; go.disabled = true; go.textContent = 'Counting…';
+      say('Looking at ' + (photos.length === 1 ? 'the photo' : 'each photo') + '. This takes about 20 seconds.');
+      result.hidden = true;
+      fetch(COUNT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: photos.map(function (p) { return { media_type: 'image/jpeg', data: p.b64 }; }) }) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'failed' }; }); })
+        .catch(function () { return { ok: false, error: 'failed' }; })
+        .then(function (j) {
+          busy = false; go.disabled = false; go.textContent = 'Count again';
+          if (!j || !j.ok) { say(MESSAGES[j && j.error] || MESSAGES.failed); return; }
+          if (!j.usable) { say('No house could be made out in ' + (photos.length === 1 ? 'that photo' : 'those photos') + '. Try again from further back, in daylight.'); return; }
+          say('');
+          var t = j.totals;
+          var parts = [[t.ground, 'ground floor'], [t.second, 'second floor'], [t.third, 'third floor or dormer'], [t.large, 'large'], [t.skylights, 'skylight']]
+            .filter(function (x) { return x[0] > 0; }).map(function (x) { return x[0] + ' ' + x[1]; });
+          result.innerHTML = '<b>' + t.windows + ' window' + (t.windows === 1 ? '' : 's') + ' counted' + (t.skylights ? ', plus ' + t.skylights + ' skylight' + (t.skylights === 1 ? '' : 's') : '') + '.</b>' +
+            (parts.length ? '<span>' + esc(parts.join(' · ')) + '</span>' : '') +
+            (j.photos.length > 1 ? '<ol>' + j.photos.map(function (p) { var what = p.shows ? p.shows.charAt(0).toUpperCase() + p.shows.slice(1) : 'Photo'; return '<li>' + esc(p.usable ? what + ': ' + (p.ground + p.second + p.third + p.large) : what + ': couldn’t be counted') + '</li>'; }).join('') + '</ol>' : '') +
+            (j.notes && j.notes.length ? '<ul>' + j.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+            '<em>The counts below are filled in. Check them against the house, and add screens yourself.</em>';
+          result.hidden = false;
+          onCounts(t);
+          if (window.CDTrack) window.CDTrack('photo_count');
+        });
+    });
+    draw();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();

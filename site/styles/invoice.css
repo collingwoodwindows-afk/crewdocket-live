@@ -258,3 +258,32 @@
   .calc-wrap, .calc-side, .cc-sheet { display: block !important; }
   .cc-sheet-head .h3 { color: #111216; margin-bottom: 10px; }
 }
+
+/* Price a house: count the windows from photos. */
+.es-photo { margin-top: 16px; padding: 16px; border-radius: 16px; border: 1px solid rgba(156, 199, 255, 0.28); background: rgba(59, 130, 246, 0.07); display: grid; gap: 12px; }
+.es-photo[hidden], .es-photo [hidden] { display: none; }
+.es-photo-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.es-photo-head > div { display: grid; gap: 3px; min-width: 0; }
+.es-photo-head b { color: var(--ink); font-weight: 600; font-size: 16px; }
+.es-photo-head span { color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+.es-photo-head .btn { flex: none; cursor: pointer; }
+.es-photo-head .btn.is-off { opacity: 0.5; pointer-events: none; }
+.es-photo-head input:focus-visible + .btn { outline: 2px solid var(--cobalt-hi); outline-offset: 2px; }
+.es-thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.es-thumbs:empty { display: none; }
+.es-thumbs li { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #000; }
+.es-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.es-thumbs button { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; }
+.es-thumbs button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.es-photo-go { justify-content: center; }
+.es-photo-go[disabled] { opacity: 0.7; cursor: progress; }
+.es-photo-status { margin: 0; color: var(--sky); font-size: 14.5px; }
+.es-photo-result { display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px; background: #fff; color: #111216; font-size: 14.5px; }
+.es-photo-result b { font-size: 17px; font-weight: 600; }
+.es-photo-result span, .es-photo-result ol { color: #5b5f69; }
+.es-photo-result ol, .es-photo-result ul { margin: 2px 0 0; padding-left: 20px; display: grid; gap: 2px; }
+.es-photo-result ul { color: #a15c00; }
+.es-photo-result em { font-style: normal; color: #2563eb; font-weight: 500; margin-top: 2px; }
+.es-photo-fine { margin: 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
+.es-photo-fine a { color: var(--ink-2); }
+@media (max-width: 520px) { .es-photo-head { flex-direction: column; align-items: stretch; } .es-photo-head .btn { justify-content: center; } }

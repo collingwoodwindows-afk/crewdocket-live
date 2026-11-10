@@ -393,3 +393,4 @@ if (process.env.BILLING_LIVE === 'true') {
 }
 exports.track = require('./track-fns.js').track;
 exports.nightlyBackup = require('./backup-fns.js').nightlyBackup;
+exports.houseCount = require('./housecount-fns.js').houseCount;

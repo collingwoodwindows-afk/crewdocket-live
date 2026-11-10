@@ -200,3 +200,10 @@
 .da-howpay span { font-size: 3.2cqw; color: var(--ink-3); }
 .da-howpay b { font-size: 3.9cqw; }
 .da-howpay em { font-style: normal; font: 500 3.5cqw/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-2); }
+/* Phones: say what it is, then the phone to tap, then the steps it ticks off. */
+@media (max-width: 900px) {
+  .tryit { gap: 0; }
+  .tryit-copy { display: contents; }
+  .tryit-phone { order: 1; margin: 34px 0 6px; }
+  .tryit-steps, .tryit-replay { order: 2; }
+}

@@ -326,10 +326,8 @@
       var d = state.data, o = d.org || {};
       var biz = (d.shared.settings && d.shared.settings.business && d.shared.settings.business.name) || o.name || profile.biz || 'Your business';
       $('files-biz').textContent = biz;
-      var trialEnd = Date.parse(o.trialEndsAt || '');
-      var days = isFinite(trialEnd) ? Math.ceil((trialEnd - Date.now()) / 864e5) : null;
       var status = String(o.status || '');
-      var line = status === 'active' ? 'CrewDocket plan' : days != null && days > 0 ? 'Free trial · ' + days + (days === 1 ? ' day' : ' days') + ' left in the full app' : 'Free account · your files are kept here';
+      var line = status === 'active' ? 'CrewDocket plan' : 'Free account · your files are kept here';
       $('files-plan').textContent = line;
       $('files-count-clients').textContent = d.clients.length;
       $('files-count-quotes').textContent = d.quotes.length;
