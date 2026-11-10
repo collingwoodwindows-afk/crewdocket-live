@@ -18,9 +18,9 @@
   <meta property="og:image" content="https://crewdocket.com/assets/og/quote-maker.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=e39d3590ee">
+  <link rel="stylesheet" href="/styles/site.css?v=44a1197095">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why three packages instead of one price?", "acceptedAnswer": {"@type": "Answer", "text": "One price is a yes-or-no question. Three turns it into “which one?” The middle option is often the one people choose, so put the package you most want to sell there and price it fairly."}}, {"@type": "Question", "name": "What makes a good extra?", "acceptedAnswer": {"@type": "Answer", "text": "Something quick to add while you’re already there: eavestroughs with windows, screens, a second storey, hard-water stains. Customers add them themselves when they’re a tick away."}}, {"@type": "Question", "name": "How long should a quote be good for?", "acceptedAnswer": {"@type": "Answer", "text": "Thirty days is common. Long enough to decide, short enough that your prices and schedule haven’t changed."}}, {"@type": "Question", "name": "Is anything I type saved?", "acceptedAnswer": {"@type": "Answer", "text": "Only on this device, so it’s here next time. Nothing is sent to us or anyone else."}}]}, {"@context": "https://schema.org", "@type": "WebApplication", "name": "Free quote maker", "url": "https://crewdocket.com/quote-maker", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "publisher": {"@type": "Organization", "name": "CrewDocket", "url": "https://crewdocket.com"}}]</script>
-  <link rel="stylesheet" href="/styles/invoice.css?v=7357a0a64d">
+  <link rel="stylesheet" href="/styles/invoice.css?v=06cd09d5fa">
   <script src="/js/site.js?v=22e226b8d5" defer></script>
 </head>
 <body>
@@ -86,59 +86,30 @@
           <div class="calc-grid">
             <div class="calc-field"><label for="qm-cust">Customer</label><input id="qm-cust" type="text" autocomplete="off" value="Marguerite Han"></div>
             <div class="calc-field"><label for="qm-cust-addr">Address</label><input id="qm-cust-addr" type="text" autocomplete="off" value="88 Pretty River Pkwy"></div>
+            <div class="calc-field"><label for="qm-cust-phone">Their phone <span class="opt">optional</span></label><input id="qm-cust-phone" type="text" inputmode="tel" autocomplete="off" value=""></div>
+            <div class="calc-field"><label for="qm-cust-email">Their email <span class="opt">optional</span></label><input id="qm-cust-email" type="text" inputmode="email" autocomplete="off" value=""></div>
           </div>
         </fieldset>
         <fieldset class="inv-group">
-          <legend>Three packages</legend>
-          <div class="qm-pkgs">
-            <div class="qm-pkg">
-              <span class="qm-tier">Good</span>
-              <div class="calc-grid">
-                <div class="calc-field"><label for="qm-p0-name">Name</label><input id="qm-p0-name" type="text" autocomplete="off"></div>
-                <div class="calc-field"><label for="qm-p0-price">Price before tax ($)</label><input id="qm-p0-price" type="text" inputmode="decimal" autocomplete="off"></div>
-                <div class="calc-field inv-span"><label for="qm-p0-inc">What&rsquo;s included <span class="opt">one per line</span></label><textarea id="qm-p0-inc" rows="3"></textarea></div>
-              </div>
-            </div>
-            <div class="qm-pkg">
-              <span class="qm-tier">Better</span>
-              <div class="calc-grid">
-                <div class="calc-field"><label for="qm-p1-name">Name</label><input id="qm-p1-name" type="text" autocomplete="off"></div>
-                <div class="calc-field"><label for="qm-p1-price">Price before tax ($)</label><input id="qm-p1-price" type="text" inputmode="decimal" autocomplete="off"></div>
-                <div class="calc-field inv-span"><label for="qm-p1-inc">What&rsquo;s included <span class="opt">one per line</span></label><textarea id="qm-p1-inc" rows="3"></textarea></div>
-              </div>
-            </div>
-            <div class="qm-pkg">
-              <span class="qm-tier">Best</span>
-              <div class="calc-grid">
-                <div class="calc-field"><label for="qm-p2-name">Name</label><input id="qm-p2-name" type="text" autocomplete="off"></div>
-                <div class="calc-field"><label for="qm-p2-price">Price before tax ($)</label><input id="qm-p2-price" type="text" inputmode="decimal" autocomplete="off"></div>
-                <div class="calc-field inv-span"><label for="qm-p2-inc">What&rsquo;s included <span class="opt">one per line</span></label><textarea id="qm-p2-inc" rows="3"></textarea></div>
-              </div>
-            </div>
-          </div>
+          <legend>Packages</legend>
+          <p class="calc-hint qm-hint">One price, or up to four choices. Most people don&rsquo;t pick the cheapest.</p>
+          <div class="qm-pkgs" id="qm-pkgs"></div>
+          <button type="button" class="inv-add" id="qm-add-pkg"><span aria-hidden="true">+</span> Add a package</button>
         </fieldset>
         <fieldset class="inv-group">
-          <legend>Extras they can add</legend>
-          <div class="inv-lines">
-            <div class="inv-line qm-xline">
-              <div class="calc-field inv-desc"><label for="qm-x0-name">Extra</label><input id="qm-x0-name" type="text" autocomplete="off"></div>
-              <div class="calc-field inv-price"><label for="qm-x0-price">Price ($)</label><input id="qm-x0-price" type="text" inputmode="decimal" autocomplete="off"></div>
-            </div>
-            <div class="inv-line qm-xline">
-              <div class="calc-field inv-desc"><label for="qm-x1-name">Extra</label><input id="qm-x1-name" type="text" autocomplete="off"></div>
-              <div class="calc-field inv-price"><label for="qm-x1-price">Price ($)</label><input id="qm-x1-price" type="text" inputmode="decimal" autocomplete="off"></div>
-            </div>
-            <div class="inv-line qm-xline">
-              <div class="calc-field inv-desc"><label for="qm-x2-name">Extra</label><input id="qm-x2-name" type="text" autocomplete="off"></div>
-              <div class="calc-field inv-price"><label for="qm-x2-price">Price ($)</label><input id="qm-x2-price" type="text" inputmode="decimal" autocomplete="off"></div>
-            </div>
-          </div>
+          <legend>Extras they can add <span class="opt">optional</span></legend>
+          <div class="inv-lines" id="qm-xs"></div>
+          <button type="button" class="inv-add" id="qm-add-x"><span aria-hidden="true">+</span> Add an extra</button>
         </fieldset>
         <fieldset class="inv-group">
           <legend>The details</legend>
           <div class="calc-grid">
             <div class="calc-field"><label for="qm-no">Quote number</label><input id="qm-no" type="text" inputmode="numeric" autocomplete="off" value="1006"></div>
             <div class="calc-field"><label for="qm-days">Good for (days)</label><input id="qm-days" type="text" inputmode="numeric" autocomplete="off" value="30"></div>
+            <div class="calc-field"><label for="qm-dep">Deposit to book <span class="opt">%, optional</span></label><input id="qm-dep" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 25" value=""></div>
+            <div class="calc-field"><label for="qm-logo-in">Logo <span class="opt">optional</span></label>
+              <div class="inv-logo-row"><input id="qm-logo-in" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><label for="qm-logo-in" class="btn btn-glass btn-sm inv-file">Add a logo</label><button type="button" class="inv-link" id="qm-logo-x" hidden>Remove</button></div>
+            </div>
             <div class="calc-field inv-span"><label for="qm-prov">Where the work is</label>
               <select id="qm-prov">
             <option value="ON" selected data-parts="[{&quot;name&quot;:&quot;HST&quot;,&quot;rate&quot;:0.13}]">Ontario — HST 13%</option>
@@ -216,7 +187,7 @@
       </div>
     </div>
   </section>
-  <script src="/js/quote-maker.js?v=a925994b28" defer></script>
+  <script src="/js/quote-maker.js?v=9d72fa227d" defer></script>
 </main>
 
 <footer class="site-foot">
@@ -255,6 +226,7 @@
       <nav class="foot-col" aria-label="Free tools">
         <h2>Free tools</h2>
         <ul>
+          <li><a href="/price-a-house">Price a house</a></li>
           <li><a href="/quote-maker" aria-current="page">Quote maker</a></li>
           <li><a href="/invoice-maker">Invoice maker</a></li>
           <li><a href="/neighbour-cards">Neighbour cards</a></li>

@@ -11,7 +11,23 @@
   var pct = function (r) { return (Math.round(r * 100000) / 1000).toString() + '%'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
-  function totals(lines, parts) {
+  /** A discount as typed: "10%" is a share of the subtotal, "25" or "$25" is dollars. */
+  function discountOf(raw, sub) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return 0;
+    var isPct = /%$/.test(s);
+    var n = num(s.replace(/%$/, ''));
+    if (!isFinite(n) || n < 0) return NaN;
+    var d = isPct ? round(sub * Math.min(n, 100) / 100) : round(n);
+    return Math.min(d, sub);
+  }
+  /**
+   * Lines → subtotal, less any discount, tax on what's left (each tax rounded
+   * to the cent, as the app prints it), the total, and what's still owed after
+   * anything already paid.
+   */
+  function totals(lines, parts, opts) {
+    var o = opts || {};
     var sub = 0;
     for (var i = 0; i < lines.length; i++) {
       var q = num(lines[i].qty), p = num(lines[i].price);
@@ -19,15 +35,20 @@
       sub += round(q * p);
     }
     sub = round(sub);
-    var taxes = parts.map(function (t) { return { name: t.name, rate: t.rate, amount: round(sub * t.rate) }; });
+    var discount = discountOf(o.discount, sub);
+    var paid = num(o.paid);
+    if (!isFinite(discount) || !isFinite(paid) || paid < 0) return null;
+    var taxable = round(sub - discount);
+    var taxes = parts.map(function (t) { return { name: t.name, rate: t.rate, amount: round(taxable * t.rate) }; });
     var tax = round(taxes.reduce(function (s, t) { return s + t.amount; }, 0));
-    return { sub: sub, taxes: taxes, total: round(sub + tax) };
+    var total = round(taxable + tax);
+    return { sub: sub, discount: discount, taxable: taxable, taxes: taxes, tax: tax, total: total, paid: round(paid), balance: round(total - paid) };
   }
   if (typeof window !== 'undefined') window.CDInvoice = { totals: totals };
   if (typeof document === 'undefined') return;
 
   var $ = function (id) { return document.getElementById(id); };
-  var FIELDS = ['biz', 'phone', 'email', 'addr', 'taxno', 'cust', 'cust-addr', 'no', 'date', 'prov', 'due', 'etr', 'note'];
+  var FIELDS = ['biz', 'phone', 'email', 'addr', 'taxno', 'cust', 'cust-addr', 'cust-phone', 'cust-email', 'no', 'date', 'prov', 'due', 'disc', 'paid', 'etr', 'other', 'note'];
   var EXAMPLE_LINES = [
     { desc: 'Window cleaning · inside and out', qty: '24', price: '6.50' },
     { desc: 'Screen cleaning', qty: '12', price: '2.00' },
@@ -117,7 +138,7 @@
       var first = lines[0].desc.trim();
       var service = (lines.length > 1 ? first + ' and ' + (lines.length - 1) + ' more' : first).slice(0, 120);
       var notes = lines.map(function (l) { var q = num(l.qty), p = num(l.price); return (q !== 1 ? l.qty + ' × ' : '') + l.desc.trim() + ' — ' + money(round(q * p)); }).join('\n');
-      window.CDProfile.set({ starter: { client: { name: name.slice(0, 80), address: String(st['cust-addr'] || '').trim().slice(0, 140) }, work: { service: service, total: t.sub, notes: notes.slice(0, 1000) } }, starterAt: Date.now() });
+      window.CDProfile.set({ starter: { client: { name: name.slice(0, 80), address: String(st['cust-addr'] || '').trim().slice(0, 140) }, work: { service: service, total: t.taxable, notes: notes.slice(0, 1000) } }, starterAt: Date.now() });
       if (up) {
         if (!up.dataset.base) up.dataset.base = up.innerHTML;
         up.innerHTML = '<b>Send it as a link instead.</b> Start free and ' + esc(name) + ' and this job are already in your account, one tap from a real invoice they open on their phone.';
@@ -126,9 +147,10 @@
 
     function render() {
       var s = state();
-      var t = totals(s.lines.filter(function (l) { return l.desc || l.price; }), parts());
+      var t = totals(s.lines.filter(function (l) { return l.desc || l.price; }), parts(), { discount: s.disc, paid: s.paid });
       $('iv-logo-x').hidden = !logo;
-      if (!t) { paper.innerHTML = '<p class="inv-bad">Use numbers only in Qty and Price.</p>'; return; }
+      if (!t) { paper.innerHTML = '<p class="inv-bad">Use numbers only in Qty, Price, Discount and Already paid.</p>'; return; }
+      var paidUp = t.paid > 0 && t.balance <= 0;
       var due = Number(s.due) || 0;
       var lines = s.lines.filter(function (l) { return l.desc || l.price; }).map(function (l) {
         var q = num(l.qty), p = num(l.price), amt = round(q * p);
@@ -146,18 +168,24 @@
           '<div class="ip-no"><span>Invoice</span><b>#' + (esc(s.no) || '1') + '</b></div>' +
         '</header>' +
         '<div class="ip-meta">' +
-          '<div><span>Bill to</span><b>' + (esc(s.cust) || 'Customer') + '</b>' + (s['cust-addr'] ? '<em>' + esc(s['cust-addr']) + '</em>' : '') + '</div>' +
+          '<div><span>Bill to</span><b>' + (esc(s.cust) || 'Customer') + '</b>' + (s['cust-addr'] ? '<em>' + esc(s['cust-addr']) + '</em>' : '') +
+            ([s['cust-phone'], s['cust-email']].filter(Boolean).length ? '<em>' + [s['cust-phone'], s['cust-email']].filter(Boolean).map(esc).join(' · ') + '</em>' : '') + '</div>' +
           '<div><span>Date</span><b>' + esc(prettyDate(s.date)) + '</b></div>' +
-          '<div><span>Due</span><b>' + (due ? esc(prettyDate(s.date, due)) : 'On receipt') + '</b></div>' +
+          '<div><span>' + (paidUp ? 'Status' : 'Due') + '</span><b>' + (paidUp ? 'Paid in full' : due ? esc(prettyDate(s.date, due)) : 'On receipt') + '</b></div>' +
         '</div>' +
         '<table class="ip-lines"><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody>' + (lines || '<tr><td class="inv-muted">Add a line of work</td><td>' + money(0) + '</td></tr>') + '</tbody></table>' +
         '<table class="ip-sum"><tbody>' +
-          '<tr><td>Subtotal</td><td>' + money(t.sub) + '</td></tr>' + taxRows +
-          '<tr class="ip-total"><td>Total due</td><td>' + money(t.total) + '</td></tr>' +
+          '<tr><td>Subtotal</td><td>' + money(t.sub) + '</td></tr>' +
+          (t.discount ? '<tr><td>Discount' + (/%$/.test(String(s.disc).trim()) ? ' ' + esc(String(s.disc).trim()) : '') + '</td><td>−' + money(t.discount) + '</td></tr>' : '') +
+          taxRows +
+          (t.paid ? '<tr class="ip-sub2"><td>Total</td><td>' + money(t.total) + '</td></tr><tr><td>Paid</td><td>−' + money(t.paid) + '</td></tr>' : '') +
+          '<tr class="ip-total"><td>' + (t.paid ? (paidUp ? 'Balance' : 'Balance due') : 'Total due') + '</td><td>' + money(t.paid ? Math.max(0, t.balance) : t.total) + '</td></tr>' +
         '</tbody></table>' +
-        (s.etr ? '<div class="ip-pay"><span>How to pay</span><b>Interac e-Transfer to ' + esc(s.etr) + '</b><em>Put invoice #' + (esc(s.no) || '1') + ' in the message.</em></div>' : '') +
+        (!paidUp && (s.etr || s.other) ? '<div class="ip-pay"><span>How to pay</span>' +
+          (s.etr ? '<b>Interac e-Transfer to ' + esc(s.etr) + '</b><em>Put invoice #' + (esc(s.no) || '1') + ' in the message.</em>' : '') +
+          (s.other ? '<b class="ip-pay-other">' + esc(s.other) + '</b>' : '') + '</div>' : '') +
         (s.note ? '<p class="ip-note">' + esc(s.note) + '</p>' : '');
-      var jt = $('iv-jump-t'); if (jt) jt.textContent = money(t.total);
+      var jt = $('iv-jump-t'); if (jt) jt.textContent = money(t.paid ? Math.max(0, t.balance) : t.total);
       handOff(s, t);
       document.title = (s.no ? 'Invoice ' + s.no + (s.cust ? ' — ' + s.cust : '') + ' | ' : '') + 'Free invoice maker | CrewDocket';
       save(s);
@@ -197,12 +225,14 @@
     $('iv-print').addEventListener('click', function () { window.print(); });
     // Hand the invoice to /files, which saves it into their free account.
     $('iv-save').addEventListener('click', function () {
-      var s = state(), t = totals(s.lines.filter(function (l) { return l.desc || l.price; }), parts());
+      var s = state(), t = totals(s.lines.filter(function (l) { return l.desc || l.price; }), parts(), { discount: s.disc, paid: s.paid });
       if (!t) return;
+      var lines = s.lines.filter(function (l) { return l.desc || l.price; }).map(function (l) { return { desc: l.desc, qty: num(l.qty) || 1, price: num(l.price) }; });
+      if (t.discount) lines.push({ desc: 'Discount', qty: 1, price: -t.discount });
       var item = { kind: 'invoice', at: Date.now(), data: {
-        customer: s.cust, address: s['cust-addr'], number: s.no, date: s.date, note: s.note,
-        lines: s.lines.filter(function (l) { return l.desc || l.price; }).map(function (l) { return { desc: l.desc, qty: num(l.qty) || 1, price: num(l.price) }; }),
-        tax: round(t.total - t.sub)
+        customer: s.cust, address: s['cust-addr'], phone: s['cust-phone'], email: s['cust-email'], number: s.no, date: s.date,
+        note: [s.note, t.paid ? 'Paid so far: ' + money(t.paid) + '.' : ''].filter(Boolean).join(' '),
+        lines: lines, tax: t.tax, paid: t.paid
       } };
       try {
         var list = JSON.parse(localStorage.getItem('cd-files-pending') || '[]');
@@ -215,7 +245,7 @@
     $('iv-new').addEventListener('click', function () {
       var n = parseInt($('iv-no').value, 10);
       $('iv-no').value = isFinite(n) ? String(n + 1) : $('iv-no').value;
-      $('iv-cust').value = ''; $('iv-cust-addr').value = '';
+      ['cust', 'cust-addr', 'cust-phone', 'cust-email', 'disc', 'paid'].forEach(function (f) { $('iv-' + f).value = ''; });
       $('iv-date').value = today();
       linesBox.innerHTML = ''; lineRow({ qty: '1' });
       render();

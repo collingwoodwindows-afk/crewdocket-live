@@ -18,9 +18,9 @@
   <meta property="og:image" content="https://crewdocket.com/assets/og/invoice-maker.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=e39d3590ee">
+  <link rel="stylesheet" href="/styles/site.css?v=44a1197095">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What has to be on an invoice in Canada?", "acceptedAnswer": {"@type": "Answer", "text": "Your business name, the date, what the work was, the price, and the GST/HST charged. If you’re registered and the sale is $30 or more, put your GST/HST number on it too. The CRA’s rules list what’s needed at each amount; your accountant can confirm what applies to you."}}, {"@type": "Question", "name": "Do I have to charge HST or GST?", "acceptedAnswer": {"@type": "Answer", "text": "Once you’re registered, yes. Most businesses must register once taxable sales pass $30,000 over four quarters in a row; under that you’re a small supplier and can choose not to. Tick “No tax on this one” if you aren’t registered."}}, {"@type": "Question", "name": "Is my information saved anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "Only on this device, so your business details are filled in next time. Nothing is sent to us or anyone else. Clear your browser’s site data and it’s gone."}}, {"@type": "Question", "name": "Which province’s tax do I use?", "acceptedAnswer": {"@type": "Answer", "text": "For services, it’s generally where the work is done. A job in Ontario is 13% HST even if your business is in Quebec. Pick the province of the job."}}]}, {"@context": "https://schema.org", "@type": "WebApplication", "name": "Free invoice maker", "url": "https://crewdocket.com/invoice-maker", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "publisher": {"@type": "Organization", "name": "CrewDocket", "url": "https://crewdocket.com"}}]</script>
-  <link rel="stylesheet" href="/styles/invoice.css?v=7357a0a64d">
+  <link rel="stylesheet" href="/styles/invoice.css?v=06cd09d5fa">
   <script src="/js/site.js?v=22e226b8d5" defer></script>
 </head>
 <body>
@@ -94,6 +94,8 @@
           <div class="calc-grid">
             <div class="calc-field"><label for="iv-cust">Customer</label><input id="iv-cust" type="text" autocomplete="off" value="Rosalie Mbeki"></div>
             <div class="calc-field"><label for="iv-cust-addr">Service address</label><input id="iv-cust-addr" type="text" autocomplete="off" value="12 Bell Hill Road"></div>
+            <div class="calc-field"><label for="iv-cust-phone">Their phone <span class="opt">optional</span></label><input id="iv-cust-phone" type="text" inputmode="tel" autocomplete="off" value=""></div>
+            <div class="calc-field"><label for="iv-cust-email">Their email <span class="opt">optional</span></label><input id="iv-cust-email" type="text" inputmode="email" autocomplete="off" value=""></div>
           </div>
         </fieldset>
 
@@ -135,7 +137,10 @@
             </div>
             <label class="calc-pst inv-span" id="iv-pst-row" hidden><input type="checkbox" id="iv-pst"> Add <span id="iv-pst-name">PST</span> &mdash; only if your service is taxable under it</label>
             <label class="calc-pst inv-span"><input type="checkbox" id="iv-notax"> No tax on this one &mdash; e.g. you&rsquo;re a small supplier and not registered</label>
+            <div class="calc-field"><label for="iv-disc">Discount <span class="opt">$ or %, before tax</span></label><input id="iv-disc" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 10% or 25" value=""></div>
+            <div class="calc-field"><label for="iv-paid">Already paid <span class="opt">deposit, $</span></label><input id="iv-paid" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value=""></div>
             <div class="calc-field inv-span"><label for="iv-etr">E-transfer to <span class="opt">optional</span></label><input id="iv-etr" type="text" inputmode="email" autocomplete="off" value="payments@example.com"></div>
+            <div class="calc-field inv-span"><label for="iv-other">Other ways to pay <span class="opt">optional</span></label><input id="iv-other" type="text" autocomplete="off" placeholder="e.g. Cash or cheque to Ridgeline Windows" value=""></div>
             <div class="calc-field inv-span"><label for="iv-note">Note to the customer <span class="opt">optional</span></label><input id="iv-note" type="text" autocomplete="off" value="Thanks for having us out. See you in the spring."></div>
           </div>
         </fieldset>
@@ -216,7 +221,7 @@
       </div>
     </div>
   </section>
-  <script src="/js/invoice-maker.js?v=472f22692d" defer></script>
+  <script src="/js/invoice-maker.js?v=07282d6cc6" defer></script>
 </main>
 
 <footer class="site-foot">
@@ -255,6 +260,7 @@
       <nav class="foot-col" aria-label="Free tools">
         <h2>Free tools</h2>
         <ul>
+          <li><a href="/price-a-house">Price a house</a></li>
           <li><a href="/quote-maker">Quote maker</a></li>
           <li><a href="/invoice-maker" aria-current="page">Invoice maker</a></li>
           <li><a href="/neighbour-cards">Neighbour cards</a></li>

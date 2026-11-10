@@ -96,6 +96,8 @@
     var grand = round(sub + tax);
     var service = lines.length ? lines[0].desc : (d.service || 'Work');
     var at = nowIso();
+    var paidSoFar = round(Number(d.paid) || 0);
+    var paidInFull = paidSoFar > 0 && paidSoFar >= grand;
     if (item.kind === 'invoice') {
       var wanted = parseInt(d.number, 10);
       var taken = have.invoices.some(function (i) { return Number(i.num) === wanted || Number(i.id) === wanted; });
@@ -103,7 +105,8 @@
       var inv = {
         id: num, num: num, clientId: client.id, jobId: null, date: d.date || today(), service: service,
         items: lines.map(function (l) { return { desc: l.desc, price: l.price, qty: l.qty }; }),
-        total: sub, hst: tax, grand: grand, payStatus: 'unpaid', payMethod: null, paid: false, paidAt: null, cashCollector: null,
+        total: sub, hst: tax, grand: grand,
+        payStatus: paidInFull ? 'paid' : 'unpaid', payMethod: null, paid: paidInFull, paidAt: paidInFull ? at : null, cashCollector: null,
         autoCreated: false, billToName: custName, billToAddress: d.address || '', billToPhone: d.phone || '', billToEmail: d.email || '',
         notes: String(d.note || '').slice(0, 1000), shared: false, createdAt: at, createdBy: by, source: 'invoice-maker'
       };
