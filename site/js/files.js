@@ -180,6 +180,7 @@
       e.preventDefault(); err('fi-err', '');
       var b = e.submitter || $('fi-go'); busy(b, true);
       FB.signInWithEmailAndPassword(auth, $('fi-email').value.trim(), $('fi-pass').value)
+        .then(function () { if (window.CDTrack) window.CDTrack('files_signin'); })
         .catch(function (x) { err('fi-err', msgFor(x.code)); })
         .then(function () { busy(b, false); });
     });
@@ -207,6 +208,7 @@
         .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'unknown' }; }); })
         .then(function (j) {
           if (!j || !j.ok) { err('fs-err', msgFor(j && j.error)); busy(b, false); return null; }
+          if (window.CDTrack) window.CDTrack('files_signup');
           return FB.signInWithEmailAndPassword(auth, email, pass);
         })
         .catch(function (x) { err('fs-err', msgFor(x && x.code)); busy(b, false); });
@@ -421,6 +423,7 @@
         return load().then(savePending).then(function (saved) {
           renderHead();
           if (saved.length) {
+            if (window.CDTrack) window.CDTrack('files_saved');
             var last = saved[saved.length - 1];
             state.tab = last.kind === 'quote' ? 'quotes' : 'invoices';
             state.open = { kind: state.tab, id: String(last.id) };
@@ -440,6 +443,7 @@
       enter(user);
     });
     $('files-open-app').setAttribute('href', APP);
+    [].forEach.call(document.querySelectorAll('#files-in a[href^="https://app.crewdocket.com"]'), function (a) { a.addEventListener('click', function () { if (window.CDTrack) window.CDTrack('files_open_app'); }); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

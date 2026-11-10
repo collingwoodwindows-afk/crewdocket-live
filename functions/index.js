@@ -387,3 +387,4 @@ exports.billingCheckout = require('./billing-fns.js').billingCheckout;
 exports.billingPortal = require('./billing-fns.js').billingPortal;
 exports.trialExtend = require('./billing-fns.js').trialExtend;
 exports.billingWebhook = require('./billing-fns.js').billingWebhook;
+exports.track = require('./track-fns.js').track;

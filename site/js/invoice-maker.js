@@ -222,9 +222,10 @@
       this.value = '';
     });
     $('iv-logo-x').addEventListener('click', function () { logo = ''; render(); });
-    $('iv-print').addEventListener('click', function () { window.print(); });
+    $('iv-print').addEventListener('click', function () { if (window.CDTrack) window.CDTrack('tool_print'); window.print(); });
     // Hand the invoice to /files, which saves it into their free account.
     $('iv-save').addEventListener('click', function () {
+      if (window.CDTrack) window.CDTrack('save_files');
       var s = state(), t = totals(s.lines.filter(function (l) { return l.desc || l.price; }), parts(), { discount: s.disc, paid: s.paid });
       if (!t) return;
       var lines = s.lines.filter(function (l) { return l.desc || l.price; }).map(function (l) { return { desc: l.desc, qty: num(l.qty) || 1, price: num(l.price) }; });

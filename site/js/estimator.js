@@ -141,6 +141,7 @@
     });
     // All three packages into the quote maker, keeping its business details.
     $('es-quote').addEventListener('click', function () {
+      if (window.CDTrack) window.CDTrack('estimate_quote');
       if (!current) return;
       var QKEY = 'cd-quote-maker-v1', cur = {};
       try { cur = JSON.parse(localStorage.getItem(QKEY) || '{}') || {}; } catch (e) { cur = {}; }

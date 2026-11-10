@@ -178,3 +178,29 @@
   if (here && TRADES.indexOf(here) !== -1) set({ trade: here });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorate); else decorate();
 })();
+
+// First-party counting: one number added to a daily total per event, sent to
+// our own server. No cookies, no ids, nothing about the person. Only on the
+// real site, so previews and local testing don't count.
+(function () {
+  var LIVE = /^(www\.)?crewdocket\.com$/.test(location.hostname);
+  var URL_ = 'https://us-central1-crewdocket.cloudfunctions.net/track';
+  function send(e, extra) {
+    if (!LIVE || !navigator.sendBeacon) return;
+    try {
+      var body = JSON.stringify(Object.assign({ e: e, p: location.pathname }, extra || {}));
+      navigator.sendBeacon(URL_, new Blob([body], { type: 'text/plain' }));
+    } catch (err) { /* counting never breaks the page */ }
+  }
+  window.CDTrack = send;
+  send('view');
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('app.crewdocket.com/#/signup') !== -1) {
+      var m = /[?&]ref=([a-z0-9-]+)/.exec(href);
+      send('start_free', m ? { r: m[1] } : null);
+    } else if (href.indexOf('crewdocket-demo.web.app') !== -1) send('demo');
+  }, true);
+})();

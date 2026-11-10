@@ -77,7 +77,7 @@
     [].forEach.call(document.querySelectorAll('[data-accent]'), function (b) {
       b.addEventListener('click', function () { $('nc-accent').value = b.getAttribute('data-accent'); render(); });
     });
-    $('nc-print').addEventListener('click', function () { window.print(); });
+    $('nc-print').addEventListener('click', function () { if (window.CDTrack) window.CDTrack('tool_print'); window.print(); });
     $('nc-logo-in').addEventListener('change', function () {
       var f = this.files && this.files[0];
       if (!f) return;

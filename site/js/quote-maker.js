@@ -197,9 +197,10 @@
       this.value = '';
     });
     $('qm-logo-x').addEventListener('click', function () { logo = ''; render(); });
-    $('qm-print').addEventListener('click', function () { window.print(); });
+    $('qm-print').addEventListener('click', function () { if (window.CDTrack) window.CDTrack('tool_print'); window.print(); });
     // Hand the quote, as the customer has it picked right now, to /files.
     $('qm-save').addEventListener('click', function () {
+      if (window.CDTrack) window.CDTrack('save_files');
       var s = state(), p = parts();
       var pk = s.pkgs[pick] || s.pkgs.filter(function (k) { return k.name || k.price; })[0] || {};
       var picked = s.extras.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return chosen[o.i] && (o.x.name || o.x.price); });
