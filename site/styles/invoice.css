@@ -287,3 +287,20 @@
 .es-photo-fine { margin: 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
 .es-photo-fine a { color: var(--ink-2); }
 @media (max-width: 520px) { .es-photo-head { flex-direction: column; align-items: stretch; } .es-photo-head .btn { justify-content: center; } }
+
+/* "Type it like you'd text it" (js/say-it.js). */
+.sayit { display: grid; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid rgba(156, 199, 255, 0.28); background: rgba(59, 130, 246, 0.07); }
+.sayit[hidden] { display: none; }
+.sayit label { display: grid; gap: 3px; }
+.sayit label b { color: var(--ink); font-weight: 600; font-size: 16px; }
+.sayit label span { color: var(--ink-2); font-size: 14px; font-weight: 400; line-height: 1.4; }
+.sayit textarea { min-height: 84px; font-size: 16px; }
+.sayit-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sayit-go[disabled] { opacity: 0.7; cursor: progress; }
+.sayit-status { margin: 0; font-size: 14.5px; color: var(--ink-2); flex: 1 1 200px; min-width: 0; }
+.sayit-status b { color: var(--ink); }
+.sayit-status.is-ok b { color: #7ee2a8; }
+.sayit-status.is-warn { color: #ffc46b; }
+.sayit-fine { margin: 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
+.sayit-fine a { color: var(--ink-2); }
+@media print { .sayit { display: none !important; } }

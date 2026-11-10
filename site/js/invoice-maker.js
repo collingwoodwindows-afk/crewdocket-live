@@ -243,6 +243,26 @@
       } catch (e) { alert('Your browser blocked saving. Try again outside private browsing.'); return; }
       location.href = '/files';
     });
+    // "Type it like you'd text it": the described job becomes the customer, the lines and the totals.
+    if (window.CDSayIt) window.CDSayIt({
+      el: $('iv-sayit'), tool: 'invoice',
+      example: 'did rosalie mbeki at 12 bell hill, 24 windows in and out at 6.50, eaves 160, she paid 100 cash already',
+      apply: function (f) {
+        if (f.customer) $('iv-cust').value = f.customer;
+        if (f.address) $('iv-cust-addr').value = f.address;
+        if (f.phone) $('iv-cust-phone').value = f.phone;
+        if (f.email) $('iv-cust-email').value = f.email;
+        if (f.lines && f.lines.length) {
+          linesBox.innerHTML = '';
+          f.lines.forEach(function (l) { lineRow({ desc: l.desc, qty: String(l.qty), price: l.price ? String(l.price) : '' }); });
+        }
+        $('iv-disc').value = f.discount || '';
+        $('iv-paid').value = f.paid ? String(f.paid) : '';
+        if (f.note) $('iv-note').value = f.note;
+        if (window.CDProfile && f.lines && f.lines.length) { var g = guessTrade(f.lines); if (g) window.CDProfile.set({ trade: g }); }
+        render();
+      }
+    });
     $('iv-new').addEventListener('click', function () {
       var n = parseInt($('iv-no').value, 10);
       $('iv-no').value = isFinite(n) ? String(n + 1) : $('iv-no').value;

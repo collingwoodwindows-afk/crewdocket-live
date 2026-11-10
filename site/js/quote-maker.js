@@ -185,6 +185,30 @@
     // rebuild the preview mid-tap when a field blurs, and swallow the tap.
     form.addEventListener('input', render);
     form.addEventListener('submit', function (e) { e.preventDefault(); });
+    // "Type it like you'd text it": the described job becomes the packages and extras.
+    if (window.CDSayIt) window.CDSayIt({
+      el: $('qm-sayit'), tool: 'quote',
+      example: 'marguerite han, 88 pretty river. outside only 240, in and out 395, the works with screens and tracks 520. eaves extra 160',
+      apply: function (f) {
+        if (f.customer) $('qm-cust').value = f.customer;
+        if (f.address) $('qm-cust-addr').value = f.address;
+        if (f.phone) $('qm-cust-phone').value = f.phone;
+        if (f.email) $('qm-cust-email').value = f.email;
+        if (f.packages && f.packages.length) {
+          pkgBox.innerHTML = '';
+          f.packages.slice(0, MAX_PKGS).forEach(function (p) { pkgRow({ name: p.name, price: p.price ? String(p.price) : '', inc: (p.included || []).join('\n') }); });
+          pick = f.packages.length >= 2 ? 1 : 0;
+          xBox.innerHTML = ''; chosen = {};
+          (f.extras || []).slice(0, MAX_EXTRAS).forEach(function (x) { xRow({ name: x.name, price: x.price ? String(x.price) : '' }); });
+        } else if (f.extras && f.extras.length) {
+          xBox.innerHTML = ''; chosen = {};
+          f.extras.slice(0, MAX_EXTRAS).forEach(function (x) { xRow({ name: x.name, price: x.price ? String(x.price) : '' }); });
+        }
+        if (f.deposit_pct) $('qm-dep').value = String(f.deposit_pct);
+        if (f.note) $('qm-note').value = f.note;
+        relabel(); render();
+      }
+    });
     $('qm-add-pkg').addEventListener('click', function () { var r = pkgRow({}); relabel(); r.querySelector('input').focus(); render(); });
     $('qm-add-x').addEventListener('click', function () { var r = xRow({}); relabel(); r.querySelector('input').focus(); render(); });
     $('qm-logo-in').addEventListener('change', function () {
