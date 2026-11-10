@@ -19,8 +19,8 @@
   <meta property="og:image" content="https://crewdocket.com/assets/og/invoice-maker.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles/site.css?v=749875d06a">
-  <link rel="stylesheet" href="/styles/files.css?v=092f8c6cdc">
+  <link rel="stylesheet" href="/styles/site.css?v=e39d3590ee">
+  <link rel="stylesheet" href="/styles/files.css?v=91f97e1ab3">
   <link rel="stylesheet" href="/styles/invoice.css?v=7357a0a64d">
   <script src="/js/site.js?v=22e226b8d5" defer></script>
 </head>
@@ -144,6 +144,8 @@
           <div class="files-detail" id="files-detail" hidden>
             <div class="inv-tools">
               <button type="button" class="btn btn-glass btn-sm" id="files-close">Close</button>
+              <button type="button" class="files-del" id="files-delete">Delete</button>
+              <button type="button" class="btn btn-glass btn-sm" id="files-copy">Make a copy</button>
               <button type="button" class="btn btn-primary btn-sm" id="files-print">Print or save as PDF</button>
             </div>
             <article class="inv-paper" id="files-paper" aria-label="Document"></article>
@@ -155,8 +157,8 @@
       <p class="files-toast" id="files-toast" role="status" hidden></p>
     </div>
   </section>
-  <script src="/js/vendor/firebase-files.js?v=7baa3fac7c" defer></script>
-  <script src="/js/files.js?v=dd37241013" defer></script>
+  <script src="/js/vendor/firebase-files.js?v=4b9e0db6b9" defer></script>
+  <script src="/js/files.js?v=ecf23f6ac6" defer></script>
 </main>
 
 <footer class="site-foot">

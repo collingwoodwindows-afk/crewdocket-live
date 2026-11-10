@@ -876,3 +876,4 @@ body:has(.tool-grid) .final { padding-top: 40px; }
 .tool-card-app p { grid-column: 2; }
 .tool-card-app .tool-go { grid-column: 3; grid-row: 1 / 3; margin: 0; padding: 0; }
 @media (max-width: 760px) { .tool-card-app { display: flex; } }
+.tool-strip-head .sub a, .tool-note a { color: var(--sky); }

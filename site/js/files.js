@@ -39,6 +39,7 @@
     return {
       list: function (org, col) { return FB.getDocs(FB.collection(db, 'orgs', org, col)).then(function (s) { var out = []; s.forEach(function (d) { out.push(d.data()); }); return out; }); },
       get: function (path) { return FB.getDoc(FB.doc(db, path)).then(function (s) { return s.exists() ? s.data() : null; }); },
+      remove: function (path) { return FB.deleteDoc(FB.doc(db, path)); },
       commit: function (writes) {
         var b = FB.writeBatch(db);
         writes.forEach(function (w) { b.set(FB.doc(db, w[0]), w[1], { merge: !!w[2] }); });
@@ -54,6 +55,7 @@
     return {
       list: function (org, col) { var pre = 'orgs/' + org + '/' + col + '/'; return Promise.resolve(Object.keys(data).filter(function (k) { return k.indexOf(pre) === 0 && k.slice(pre.length).indexOf('/') < 0; }).map(function (k) { return JSON.parse(JSON.stringify(data[k])); })); },
       get: function (path) { return Promise.resolve(data[path] ? JSON.parse(JSON.stringify(data[path])) : null); },
+      remove: function (path) { delete data[path]; keep(); return Promise.resolve(); },
       commit: function (writes) { writes.forEach(function (w) { data[w[0]] = w[2] ? Object.assign({}, data[w[0]] || {}, w[1]) : w[1]; }); keep(); return Promise.resolve(); }
     };
   }
@@ -239,6 +241,58 @@
     $('files-print').addEventListener('click', function () { window.print(); });
     $('files-close').addEventListener('click', function () { state.open = null; renderDetail(); });
 
+    // Back into the invoice maker: a copy of an invoice (regulars billed every
+    // visit), or an invoice built from a quote. The maker keeps the business
+    // details it already remembers; only the customer and the work change.
+    function toInvoiceMaker(src) {
+      var KEY = 'cd-invoice-maker-v1', cur = {};
+      try { cur = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { cur = {}; }
+      var maxNum = maxId(state.data.invoices, 'num');
+      var b = (state.data.shared.settings && state.data.shared.settings.business) || {};
+      var next = Object.assign({}, cur, {
+        biz: cur.biz || b.name || profile.biz || '', phone: cur.phone || b.phone || '', email: cur.email || b.email || '',
+        etr: cur.etr || b.etransferEmail || '',
+        cust: src.customer || '', 'cust-addr': src.address || '', no: String(maxNum ? maxNum + 1 : (parseInt(cur.no, 10) || 1000) + 1),
+        date: today(), note: src.note != null ? src.note : (cur.note || ''),
+        lines: (src.lines || []).map(function (l) { return { desc: l.desc || '', qty: String(Number(l.qty) || 1), price: String(Number(l.price) || 0) }; })
+      });
+      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { toast('Your browser blocked that. Try again outside private browsing.'); return; }
+      location.href = '/invoice-maker';
+    }
+    $('files-copy').addEventListener('click', function () {
+      if (!state.open) return;
+      var id = state.open.id, d = state.data;
+      if (state.open.kind === 'invoices') {
+        var x = d.invoices.filter(function (i) { return String(i.id) === String(id); })[0]; if (!x) return;
+        toInvoiceMaker({ customer: x.billToName, address: x.billToAddress, lines: x.items, note: x.notes });
+      } else if (state.open.kind === 'quotes') {
+        var q = d.quotes.filter(function (i) { return String(i.id) === String(id); })[0]; if (!q) return;
+        toInvoiceMaker({ customer: q.clientName, address: q.clientAddress, lines: q.lines, note: '' });
+      }
+    });
+    // Deleting asks twice: the button changes to say what will go, then acts.
+    var delArmed = 0;
+    $('files-delete').addEventListener('click', function () {
+      if (!state.open) return;
+      var btn = this;
+      if (Date.now() - delArmed > 4000) {
+        delArmed = Date.now();
+        btn.textContent = state.open.kind === 'clients' ? 'Tap again to delete this customer' : 'Tap again to delete';
+        setTimeout(function () { if (Date.now() - delArmed >= 4000) btn.textContent = 'Delete'; }, 4100);
+        return;
+      }
+      delArmed = 0; btn.textContent = 'Delete';
+      var col = state.open.kind, id = state.open.id;
+      if (col === 'clients') {
+        var linked = state.data.invoices.concat(state.data.quotes).some(function (r) { return String(r.clientId) === String(id); });
+        if (linked) { toast('Delete this customer’s quotes and invoices first.'); return; }
+      }
+      store.remove('orgs/' + state.org + '/' + col + '/' + id).then(function () {
+        state.open = null; return load();
+      }).then(function () { renderHead(); renderList(); toast('Deleted.'); })
+        .catch(function () { toast('That didn’t delete. Try again.'); });
+    });
+
     function load() {
       var org = state.org;
       return Promise.all([
@@ -341,6 +395,10 @@
         $('files-upsell').innerHTML = '<b>Book ' + esc(c.name || 'them') + '&rsquo;s next visit?</b> In the full app every customer has a schedule, a page of their own, and reminders that go out for you.';
       }
       paper.innerHTML = html;
+      var copy = $('files-copy');
+      copy.hidden = state.open.kind === 'clients';
+      copy.textContent = state.open.kind === 'quotes' ? 'Make an invoice from this' : 'Make a copy';
+      $('files-delete').textContent = 'Delete'; delArmed = 0;
       box.hidden = false;
     }
 

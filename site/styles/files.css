@@ -65,3 +65,8 @@
   .files-top, .files-bar, .files-list, .files-make, .files-toast, .files-detail .inv-tools, .files-detail .inv-upsell, #files-out, #files-setup { display: none !important; }
   .files-body, .files-detail, #files-in { display: block !important; }
 }
+.files-detail .inv-tools { flex-wrap: wrap; }
+.files-detail .inv-tools #files-close { margin-right: auto; }
+.files-del { border: 0; background: none; color: #ff8a80; font: 500 14.5px/1 var(--sans); padding: 10px 6px; cursor: pointer; border-radius: 8px; }
+.files-del:hover { background: rgba(255, 138, 128, 0.08); }
+.files-del:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 2px; }
