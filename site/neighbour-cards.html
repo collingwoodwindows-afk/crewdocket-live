@@ -20,7 +20,7 @@
   <link rel="preload" href="/assets/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles/site.css?v=44a1197095">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why the neighbours?", "acceptedAnswer": {"@type": "Answer", "text": "You’re already parked there. A house next door costs no extra driving, and the neighbour just watched you do good work."}}, {"@type": "Question", "name": "Where do I leave them?", "acceptedAnswer": {"@type": "Answer", "text": "On the door handle or tucked in the frame, where it’s seen the moment they get home. Skip any house with a “no flyers” sign, and hand it over if someone’s outside — that beats any card."}}, {"@type": "Question", "name": "What should the offer be?", "acceptedAnswer": {"@type": "Answer", "text": "Something that only makes sense while you’re nearby: a few dollars off this week, or a free add-on like screens. It gives them a reason to say yes now, not in the spring."}}, {"@type": "Question", "name": "Is anything I type saved?", "acceptedAnswer": {"@type": "Answer", "text": "Only on this device, so your card is here next time. Nothing is sent to us or anyone else."}}]}, {"@context": "https://schema.org", "@type": "WebApplication", "name": "Neighbour card maker", "url": "https://crewdocket.com/neighbour-cards", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}]</script>
-  <link rel="stylesheet" href="/styles/invoice.css?v=06cd09d5fa">
+  <link rel="stylesheet" href="/styles/invoice.css?v=3f372f8954">
   <script src="/js/site.js?v=22e226b8d5" defer></script>
 </head>
 <body>
@@ -94,6 +94,14 @@
           </fieldset>
           <div class="calc-field" id="nc-head-row" hidden><label for="nc-head">Your headline</label><input id="nc-head" type="text" autocomplete="off" maxlength="70" value=""></div>
           <div class="calc-field" style="margin-top:16px"><label for="nc-offer">The offer <span class="opt">optional</span></label><input id="nc-offer" type="text" autocomplete="off" maxlength="110" value="Book while we&rsquo;re on the street and save $20."></div>
+          <fieldset class="calc-mode" style="margin-top:16px">
+            <legend>Size</legend>
+            <label><input type="radio" name="nc-size" value="quarter" checked> Door card &middot; 4 to a page</label>
+            <label><input type="radio" name="nc-size" value="half"> Flyer &middot; 2 to a page</label>
+          </fieldset>
+          <div class="calc-field" style="margin-top:16px"><label for="nc-logo-in">Logo <span class="opt">optional</span></label>
+            <div class="inv-logo-row"><input id="nc-logo-in" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><label for="nc-logo-in" class="btn btn-glass btn-sm inv-file">Add a logo</label><button type="button" class="inv-link" id="nc-logo-x" hidden>Remove</button></div>
+          </div>
           <div class="calc-field" style="margin-top:16px"><span class="nc-label">Colour</span><div class="nc-sws"><button type="button" class="nc-sw" data-accent="#2563eb" style="--c:#2563eb" aria-label="Blue"></button><button type="button" class="nc-sw" data-accent="#0f766e" style="--c:#0f766e" aria-label="Green"></button><button type="button" class="nc-sw" data-accent="#b91c1c" style="--c:#b91c1c" aria-label="Red"></button><button type="button" class="nc-sw" data-accent="#c2410c" style="--c:#c2410c" aria-label="Orange"></button><button type="button" class="nc-sw" data-accent="#111216" style="--c:#111216" aria-label="Black"></button></div><input id="nc-accent" type="hidden" value="#2563eb"></div>
         </fieldset>
         <fieldset class="inv-group">
@@ -108,7 +116,7 @@
 
       <div class="inv-preview">
         <div class="inv-tools">
-          <span class="inv-tools-label" aria-hidden="true">Prints 4 to a page</span>
+          <span class="inv-tools-label" aria-hidden="true" id="nc-size-label">Prints 4 to a page</span>
           <button type="button" class="btn btn-primary btn-sm" id="nc-print">Print the sheet</button>
         </div>
         <article class="nc-card nc-big" id="nc-card" aria-label="Card preview"></article>
@@ -156,7 +164,7 @@
     </div>
   </section>
   <script src="/js/vendor/qrcode.js?v=6e6189e2b1" defer></script>
-  <script src="/js/neighbour-cards.js?v=c1ce080349" defer></script>
+  <script src="/js/neighbour-cards.js?v=86cce09af7" defer></script>
 </main>
 
 <footer class="site-foot">
